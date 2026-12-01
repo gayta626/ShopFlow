@@ -1,5 +1,10 @@
 # ShopFlow — Tiến độ và bàn giao
 
+## Git 02/12/2026 — commit đã tạo, push bị chặn
+
+- Đã tạo commit fe41bd3: Add chatbot, image workflows and acceptance checkpoint with known spec gaps (107file). Kiểm tra stage không có literal secret từ .env; .env/build/model bundle/ảnh chụp/trace không commit. Bộ test vẫn168pass/4fail như báo cáo, không coi là release đạt.
+- `git push origin main` bị bộ duyệt tự động từ chối trước khi thực thi: chưa xác minh repository đích https://github.com/gayta626/ShopFlow thuộc user hoặc riêng tư; cần user xác nhận cụ thể destination/nhánh main vì code và tài liệu có thể công khai. Chưa push thành công, không dùng đường vòng. Remote fetch trước commit thành công và HEAD khi đó đồng bộ origin/main.
+
 ## Kiểm chứng tổng hợp 02/12/2026 — 168 pass, 4 lỗi spec; chuẩn bị commit/push
 
 - User yêu cầu tiếp tục kiểm chứng rồi commit/push. Đã bổ sung18case:14case auth/catalog/chat/race danh mục đạt và4case spec phát hiện lỗi. Full suite mới trên PostgreSQL test5434/API loopback:172total,168pass,4fail,0skip,23giây; backend build thành công. React build mới pass, cảnh báo đường dẫn# vẫn còn. Lượt đầu DB không kết nối do Docker engine tắt đã dừng; khởi động Docker Desktop/db-test và chạy lại sau healthy, không tính lỗi môi trường vào kết quả cuối.
