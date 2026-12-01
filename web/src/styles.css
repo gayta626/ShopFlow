@@ -6,3 +6,4 @@
 
 .main-nav{align-items:center}.main-nav>button,.main-nav>a{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;line-height:1.4}.main-nav>a{font-size:14px;font-weight:600}.main-nav .nav-chevron{display:block;width:14px;height:14px;flex-shrink:0}@media(max-width:1280px){.main-nav>a{font-size:12px}}
 
+.product-visual.product-thumbnail{display:flex;align-items:center;justify-content:center}.product-thumbnail .thumbnail-status{padding:24px;margin:0;text-align:center;font-size:14px;color:#756a61}.product-visual.product-thumbnail img{object-fit:contain}

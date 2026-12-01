@@ -22,6 +22,7 @@ public class ShopFlowDbContext : DbContext
     public DbSet<OrderItem> OrderItems { get; set; }
 
     public DbSet<ProductImage> ProductImages { get; set; }
+    public DbSet<ChatQuota> ChatQuotas { get; set; }
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -122,6 +123,28 @@ public class ShopFlowDbContext : DbContext
             entity.HasIndex(u => u.NormalizedEmail).IsUnique();
         });
 
+
+        modelBuilder.Entity<ChatQuota>(entity =>
+        {
+            entity.ToTable("ChatQuotas", table =>
+            {
+                table.HasCheckConstraint("CK_ChatQuotas_MinuteCount", "\"MinuteCount\" >= 0");
+                table.HasCheckConstraint("CK_ChatQuotas_DailyCount", "\"DailyCount\" >= 0");
+            });
+
+            entity.HasKey(quota => quota.UserId);
+            entity.Property(quota => quota.UserId).ValueGeneratedNever();
+            entity.Property(quota => quota.MinuteWindowStartedAt)
+                .HasColumnType("timestamp with time zone").IsRequired();
+            entity.Property(quota => quota.QuotaDate).HasColumnType("date").IsRequired();
+            entity.Property(quota => quota.MinuteCount).IsRequired();
+            entity.Property(quota => quota.DailyCount).IsRequired();
+
+            entity.HasOne(quota => quota.User)
+                  .WithOne(user => user.ChatQuota)
+                  .HasForeignKey<ChatQuota>(quota => quota.UserId)
+                  .OnDelete(DeleteBehavior.Restrict);
+        });
 
         modelBuilder.Entity<CartItem>(entity =>
         {

@@ -1,0 +1,17 @@
+[
+  {
+    "topic": "shipping",
+    "version": "2026-11-27-v1",
+    "content": "Trong bản demo ShopFlow, phí vận chuyển là 0 đồng. Cửa hàng chưa tích hợp hãng vận chuyển, theo dõi vận đơn hoặc thời gian giao hàng dự kiến. Khách cung cấp địa chỉ khi đặt hàng. Admin chuyển đơn từ Paid sang Shipped; khách sở hữu đơn xác nhận đã nhận hàng để chuyển từ Shipped sang Completed."
+  },
+  {
+    "topic": "cancellation",
+    "version": "2026-11-27-v1",
+    "content": "Khách hàng chỉ được hủy đơn của mình khi đơn ở trạng thái Pending. Admin được hủy đơn ở trạng thái Pending hoặc Paid. Đơn Shipped hoặc Completed không thể hủy theo quy trình hiện tại. Hủy thành công sẽ hoàn số lượng sản phẩm vào kho đúng một lần; gửi lại yêu cầu hủy cho đơn đã Cancelled của mình không hoàn kho thêm. Sản phẩm trong đơn đã hủy không được tự động đưa lại vào giỏ hàng. Hủy đơn Paid trong demo chỉ ghi nhận hủy thanh toán mô phỏng, không có hoàn tiền thật."
+  },
+  {
+    "topic": "payment",
+    "version": "2026-11-27-v1",
+    "content": "ShopFlow hiện sử dụng thanh toán mô phỏng bằng VND, chưa tích hợp cổng thanh toán hoặc thu tiền thật. Đơn mới được tạo ở trạng thái Pending; Admin xác nhận Paid thủ công trong luồng demo. Tổng tiền do backend tính từ giá sản phẩm hiện hành và số lượng khi đặt hàng; giá trong giỏ có thể thay đổi trước khi đặt hàng. Trạng thái Paid trong demo không chứng minh đã có giao dịch tiền thật."
+  }
+]

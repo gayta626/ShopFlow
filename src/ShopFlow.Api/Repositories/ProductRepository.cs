@@ -54,11 +54,12 @@ public class ProductRepository : IProductRepository
         }
     }
 
-    public async Task<Product?> GetByIdAsync(int id)
+    public async Task<Product?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
     {
         var product = await _db.Products.AsNoTracking()
             .Include(p => p.Category)
-            .FirstOrDefaultAsync(p => p.Id == id);
+            .Where(p => p.Id == id)
+            .FirstOrDefaultAsync(cancellationToken);
 
         return product;
     }
@@ -169,5 +170,30 @@ public class ProductRepository : IProductRepository
         var product = await _db.OrderItems.Where(p => p.ProductId == productId).AnyAsync();
 
         return product;
+    }
+
+    public async Task<List<Product>> SearchForChatAsync(int? categoryId, string? query, decimal? minPrice, decimal? maxPrice, SwitchType? switchType, Connectivity? connectivity, CancellationToken cancellationToken, string? layout = null)
+    {
+        var candidates = BuildActiveQuery(categoryId, null, minPrice, maxPrice, switchType, connectivity);
+        if (!string.IsNullOrWhiteSpace(query))
+        {
+            var keyword = query.ToLower();
+            candidates = candidates.Where(p => p.Name.ToLower().Contains(keyword)
+                || p.Sku.ToLower().Contains(keyword) || p.Brand.ToLower().Contains(keyword));
+        }
+        if (!string.IsNullOrWhiteSpace(layout))
+        {
+            var layoutName = layout.Trim().ToLower();
+            candidates = candidates.Where(p => p.Category.Name.ToLower().Contains(layoutName));
+        }
+        var products = await candidates
+            .Where(p => p.Stock > 0)
+            .Include(p => p.Category)
+            .OrderBy(p => p.Price)
+            .ThenBy(p => p.Id)
+            .Take(5)
+            .ToListAsync(cancellationToken);
+
+        return products;
     }
 }

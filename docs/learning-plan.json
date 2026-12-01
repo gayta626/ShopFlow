@@ -802,7 +802,7 @@
   {
     "day": 26,
     "title": "React: quản trị",
-    "goal": "Đã có UI Admin sản phẩm, đơn hàng và CRUD danh mục. Đang học backend ảnh sản phẩm trước chatbot; còn upload/gallery thật và E2E Admin.",
+    "goal": "Đã có UI Admin sản phẩm, đơn hàng, danh mục và quản lý nhiều ảnh/xóa nền. Gallery, thẻ sản phẩm và giỏ hàng dùng ảnh API; user xác nhận chung luồng ảnh OK ngày27/11, kiểm chứng tổng hợp Admin còn mở.",
     "minutes": 240,
     "blocks": [
       {
@@ -815,19 +815,19 @@
         "id": "day-26-build",
         "title": "Thực hành",
         "minutes": 90,
-        "description": "Đã nối UI Admin sản phẩm, đơn và danh mục. Backend ảnh đã có repository, storage, service, DI, API Admin upload/xóa và cấu hình volume. Còn URL đọc ảnh và nối frontend."
+        "description": "Đã nối UI Admin sản phẩm, đơn, danh mục; API upload/xóa/GET ảnh Admin/public và URL file. Frontend có gallery, thumbnail thật, chọn/upload nhiều ảnh và xóa nền tuần tự dùng chung model. Ngày27/11 đã nối ảnh thật trong giỏ hàng."
       },
       {
         "id": "day-26-verify",
         "title": "Kiểm chứng và sửa lỗi",
         "minutes": 75,
-        "description": "23/11 Admin danh mục pass mock và storage pass 9/9. Ngày 25/11 build Debug pass với cảnh báo thiếu license, Compose config hợp lệ. Chưa chạy Docker bản mới hoặc kiểm thử HTTP upload/xóa."
+        "description": "27/11 build solution pass 0 warning/0 error và React pass. Bằng chứng 25/11: mock batch/gallery/thumbnail pass, đọc ảnh thật sản phẩm 3 và model thật xử lý hai lượt thành công. Ngày27/11 user báo kiểm tra luồng ảnh OK sau hướng dẫn; đây là xác nhận chung, không có bằng chứng riêng từng case hoặc trợ lý chạy E2E thật. Chưa đủ E2E Admin tổng hợp; không coi test lịch sử là lần chạy mới."
       },
       {
         "id": "day-26-review",
         "title": "Tổng kết",
         "minutes": 30,
-        "description": "Khôi phục license cục bộ, rebuild API rồi thử Admin upload 201, xóa 204 và xóa lại 404. Sau đó nối URL và gallery. Kiểm chứng thực tế và tự giải thích còn mở."
+        "description": "Đã bàn giao notes 27/11. Đã nối ảnh giỏ và nhận xác nhận chung luồng ảnh từ user. Chuyển chatbot buổi27; tự giải thích và kiểm chứng tổng hợp còn mở."
       }
     ]
   },
@@ -841,25 +841,25 @@
         "id": "day-27-learn",
         "title": "Hiểu bài và chuẩn bị",
         "minutes": 45,
-        "description": "Chọn provider/SDK, ngân sách và giới hạn; nếu chưa có key, làm mock và ghi rõ chưa tích hợp thật."
+        "description": "Đã chọn Gemini/Google.GenAI 2.2.0, model gemini-3.5-flash-lite; đã lưu key qua môi trường. Đã thống nhất tool chỉ đọc, giới hạn 3 tool/request, timeout tổng 20 giây và quota khách riêng quota provider. Ảnh Postman xác nhận endpoint gọi thử trả 200."
       },
       {
         "id": "day-27-build",
         "title": "Thực hành",
         "minutes": 90,
-        "description": "Tích hợp đọc catalog/chính sách, tool chỉ đọc, timeout và giới hạn request; UI chat."
+        "description": "Đã hoàn thiện dispatcher 3 tool chỉ đọc, tool loop/timeout, quota PostgreSQL, response có nguồn và widget React. Có searchContext giữ bộ lọc hỏi tiếp, layout/nhiều kết nối, details/comparison từ dữ liệu xác minh. Trợ lý viết hộ theo yêu cầu; không tính toàn bộ là backend người dùng tự viết."
       },
       {
         "id": "day-27-verify",
         "title": "Kiểm chứng và sửa lỗi",
         "minutes": 75,
-        "description": "Thử câu hỏi có/không có dữ liệu, yêu cầu đặt/hủy đơn, prompt injection; không đoán giá/tồn."
+        "description": "30/11:57 test chatbot pass gồm PostgreSQL catalog/quota; UI mock pass.20 câu provider thật+DBtest pass; smoke nguyên văn ban đầu lỗi reset, đã sửa và chạy lại3/3 pass. Đã deploy API và build frontend. Báo cáo trong docs/chatbot-evaluation.md; chưa coi là20 câu HTTP/UI E2E,503/504/network kiểm tra mock. Chuyển kiểm thử tổng hợp buổi28."
       },
       {
         "id": "day-27-review",
         "title": "Tổng kết",
         "minutes": 30,
-        "description": "Ghi vào notes: đã làm gì, bằng chứng build/test, lỗi còn lại. Tự giải thích phần vừa học và đối chiếu mục tiêu: Chatbot trả lời từ catalog/chính sách và không thực hiện thao tác ghi."
+        "description": "Đã bàn giao notes và báo cáo đánh giá chatbot ngày30/11; build cuối phiên backend/frontend pass. Còn phần người dùng tự giải thích luồng request → quota → model/tool → xác minh response và giữ bộ lọc hỏi tiếp; chưa đánh dấu hoàn thành mục tự tổng kết."
       }
     ]
   },
@@ -873,19 +873,19 @@
         "id": "day-28-learn",
         "title": "Hiểu bài và chuẩn bị",
         "minutes": 45,
-        "description": "Rà checklist spec: 20 integration scenarios, 20 câu hỏi AI và 10 khách đồng thời."
+        "description": "Đã đối chiếu IT01–IT20 trong docs/acceptance-report-20261202.md; phân biệt20câu Gemini lịch sử, UI đơn34 và10HTTP checkout cạnh tranh đã kiểm chứng."
       },
       {
         "id": "day-28-build",
         "title": "Thực hành",
         "minutes": 90,
-        "description": "Chạy kịch bản chưa kiểm chứng; ưu tiên sửa lỗi mất dữ liệu, phân quyền và tồn kho."
+        "description": "Đã bổ sung18case auth/catalog/chat/race/contract. Suite02/12:172total,168pass,4fail; phát hiện register nhận mật khẩu ngoài8–128 và lỗi401/503 chưa chuẩn ProblemDetails. Chưa sửa production."
       },
       {
         "id": "day-28-verify",
         "title": "Kiểm chứng và sửa lỗi",
         "minutes": 75,
-        "description": "Chạy lại các test bị ảnh hưởng; test frontend, chatbot và log; ghi rõ phần chưa hoàn thành."
+        "description": "Backend build và React build đạt; suite mới168pass/4fail. UI đơn34 Pending→Paid→Shipped→Completed đạt, tồn chỉ giảm một lần. Còn sửa4test spec đỏ, HTTP504 provider và race tạo Product vào danh mục; chưa hoàn tất kiểm chứng."
       },
       {
         "id": "day-28-review",

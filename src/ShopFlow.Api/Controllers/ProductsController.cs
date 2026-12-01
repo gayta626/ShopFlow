@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using ShopFlow.Api.Dtos.Products;
+using ShopFlow.Api.Entities;
 using ShopFlow.Api.Services;
 
 namespace ShopFlow.Api.Controllers;
@@ -9,10 +10,11 @@ namespace ShopFlow.Api.Controllers;
 public class ProductsController : ControllerBase
 {
     private readonly ProductsService _productsService;
-
-    public ProductsController(ProductsService productsService)
+    private readonly ProductImageService _productImageService;
+    public ProductsController(ProductsService productsService, ProductImageService productImageService)
     {
         _productsService = productsService;
+        _productImageService = productImageService;
     }
 
     [HttpGet("{id:int}")]
@@ -36,5 +38,13 @@ public class ProductsController : ControllerBase
         {
             return BadRequest(new { message = ex.Message });
         }
+    }
+
+    [HttpGet("{productId:int}/images")]
+    public async Task<IActionResult> GetProductImage(int productId)
+    {
+        var response = await _productImageService.GetPublicByProductIdAsync(productId);
+        if (response == null) return NotFound();
+        return Ok(response);
     }
 }

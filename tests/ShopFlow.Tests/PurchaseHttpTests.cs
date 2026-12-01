@@ -43,6 +43,7 @@ public sealed class PurchaseApiHost : IAsyncLifetime
         start.Environment["Jwt__Issuer"] = "PurchaseTests";
         start.Environment["Jwt__Audience"] = "PurchaseTests";
         start.Environment["Jwt__ExpirationMinutes"] = "10";
+        start.Environment["Gemini__ApiKey"] = "";
         start.Environment["Logging__LogLevel__Default"] = "Warning";
         start.Environment["Logging__LogLevel__Microsoft.Hosting.Lifetime"] = "Information";
         _process = new Process { StartInfo = start, EnableRaisingEvents = true };
@@ -111,6 +112,39 @@ public sealed class PurchaseApiHost : IAsyncLifetime
 [Collection("PostgreSQL")]
 public class PurchaseHttpTests(PurchaseApiHost host) : IClassFixture<PurchaseApiHost>
 {
+    [Fact]
+    public async Task TenHttpCheckoutsForLastItem_OneCreatedNineConflicts()
+    {
+        await using var data = new PurchaseTestData();
+        await data.SeedAsync(customers: 10, stock: 1, quantity: 1);
+        var start = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var requests = data.Users.Select(async user =>
+        {
+            var token = host.Token(user.Id);
+            await start.Task;
+            using var response = await host.Send(HttpMethod.Post, "/api/orders", token, PurchaseTestData.Address);
+            return (UserId: user.Id, Status: response.StatusCode);
+        }).ToArray();
+        start.SetResult();
+        var results = await Task.WhenAll(requests);
+        var winner = Assert.Single(results, r => r.Status == HttpStatusCode.Created);
+        Assert.Equal(9, results.Count(r => r.Status == HttpStatusCode.Conflict));
+
+        await using var verify = data.Open();
+        var userIds = data.Users.Select(u => u.Id).ToArray();
+        var order = Assert.Single(await verify.Orders.Include(o => o.Items)
+            .Where(o => userIds.Contains(o.UserId)).ToListAsync());
+        Assert.Equal(winner.UserId, order.UserId);
+        Assert.Equal(OrderStatus.Pending, order.Status);
+        Assert.Equal(100000m, order.TotalAmount);
+        Assert.Equal(1, Assert.Single(order.Items).Quantity);
+        Assert.Equal(0L, (await verify.Products.SingleAsync(p => p.Id == data.Products[0].Id)).Stock);
+        var carts = await verify.Carts.Include(c => c.Items).Where(c => userIds.Contains(c.UserId)).ToListAsync();
+        Assert.Empty(Assert.Single(carts, c => c.UserId == winner.UserId).Items);
+        foreach (var cart in carts.Where(c => c.UserId != winner.UserId))
+            Assert.Equal(1, Assert.Single(cart.Items).Quantity);
+    }
+
     [Theory]
     [InlineData("missing")]
     [InlineData("invalid")]

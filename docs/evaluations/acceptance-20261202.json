@@ -1,0 +1,871 @@
+{
+  "reportDate": "2026-12-02",
+  "scope": "Full backend suite; isolated PostgreSQL test and loopback HTTP; no live Gemini",
+  "counters": {
+    "total": 172,
+    "passed": 168,
+    "failed": 4
+  },
+  "results": [
+    {
+      "name": "ShopFlow.Tests.AcceptanceHttpTests.CategoryHttp_NormalizationConfirmationAndForeignKeyProtection",
+      "outcome": "Passed",
+      "duration": "00:00:03.0275523"
+    },
+    {
+      "name": "ShopFlow.Tests.AcceptanceHttpTests.ChatRejectsUnauthorizedOrInvalidHistory(role: \"Admin\", status: 403)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0016199"
+    },
+    {
+      "name": "ShopFlow.Tests.AcceptanceHttpTests.ChatRejectsUnauthorizedOrInvalidHistory(role: \"Customer\", status: 400)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0043786"
+    },
+    {
+      "name": "ShopFlow.Tests.AcceptanceHttpTests.ChatRejectsUnauthorizedOrInvalidHistory(role: \"missing\", status: 401)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0019004"
+    },
+    {
+      "name": "ShopFlow.Tests.AcceptanceHttpTests.ChatUnavailable_CountsAcceptedCalls_EnforcesQuota_AndDoesNotBreakCheckout",
+      "outcome": "Passed",
+      "duration": "00:00:00.3153031"
+    },
+    {
+      "name": "ShopFlow.Tests.AcceptanceHttpTests.CustomerCannotWriteCatalog(path: \"/api/admin/categories\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0014570"
+    },
+    {
+      "name": "ShopFlow.Tests.AcceptanceHttpTests.CustomerCannotWriteCatalog(path: \"/api/admin/products\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0008673"
+    },
+    {
+      "name": "ShopFlow.Tests.AcceptanceHttpTests.ProductCreation_NormalizesSku_RejectsDuplicatesAndInvalidInput",
+      "outcome": "Passed",
+      "duration": "00:00:00.0767819"
+    },
+    {
+      "name": "ShopFlow.Tests.AcceptanceHttpTests.RegistrationIgnoresAdminRole_LoginAndDuplicateEmailUseRealHttp",
+      "outcome": "Passed",
+      "duration": "00:00:00.1702753"
+    },
+    {
+      "name": "ShopFlow.Tests.AcceptanceSpecGapTests.Register_PasswordOutsideEightTo128Characters_IsRejected(length: 129)",
+      "outcome": "Failed",
+      "duration": "00:00:02.8277613"
+    },
+    {
+      "name": "ShopFlow.Tests.AcceptanceSpecGapTests.Register_PasswordOutsideEightTo128Characters_IsRejected(length: 7)",
+      "outcome": "Failed",
+      "duration": "00:00:00.0570899"
+    },
+    {
+      "name": "ShopFlow.Tests.AcceptanceSpecGapTests.UnauthorizedResponse_UsesProblemDetailsContract",
+      "outcome": "Failed",
+      "duration": "00:00:00.0490151"
+    },
+    {
+      "name": "ShopFlow.Tests.AcceptanceSpecGapTests.UnavailableChat_UsesProblemDetailsContract",
+      "outcome": "Failed",
+      "duration": "00:00:00.1499226"
+    },
+    {
+      "name": "ShopFlow.Tests.AuthServiceTests.ValidateCredentialsAsync_WhenNoRehashRequired_DoesNotChangeHashOrSave(verificationResult: Failed, shouldAuthenticate: False)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0005409"
+    },
+    {
+      "name": "ShopFlow.Tests.AuthServiceTests.ValidateCredentialsAsync_WhenNoRehashRequired_DoesNotChangeHashOrSave(verificationResult: Success, shouldAuthenticate: True)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0001922"
+    },
+    {
+      "name": "ShopFlow.Tests.AuthServiceTests.ValidateCredentialsAsync_WhenRehashNeeded_UpdatesHashAndSaves",
+      "outcome": "Passed",
+      "duration": "00:00:00.0075070"
+    },
+    {
+      "name": "ShopFlow.Tests.CancelOrderIntegrationTests.CancelForUserAsync_WhenSameOrderIsCancelledConcurrently_RestocksOnlyOnce",
+      "outcome": "Passed",
+      "duration": "00:00:00.0591726"
+    },
+    {
+      "name": "ShopFlow.Tests.CategoryAcceptanceIntegrationTests.ConcurrentCategoryCreation_UniqueConstraintMapsToBusinessConflict",
+      "outcome": "Passed",
+      "duration": "00:00:00.0228024"
+    },
+    {
+      "name": "ShopFlow.Tests.CategoryAcceptanceIntegrationTests.ProductArrivalDuringCategoryOperation_PreservesRelationshipAndRequiresFutureConfirmation(rename: False)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0379017"
+    },
+    {
+      "name": "ShopFlow.Tests.CategoryAcceptanceIntegrationTests.ProductArrivalDuringCategoryOperation_PreservesRelationshipAndRequiresFutureConfirmation(rename: True)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0249064"
+    },
+    {
+      "name": "ShopFlow.Tests.CategoryUpdateTests.AllowedRename_TrimsNormalizesAndCommits(hasProducts: False, confirm: False)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0001671"
+    },
+    {
+      "name": "ShopFlow.Tests.CategoryUpdateTests.AllowedRename_TrimsNormalizesAndCommits(hasProducts: True, confirm: True)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0004952"
+    },
+    {
+      "name": "ShopFlow.Tests.CategoryUpdateTests.CommitConflict_IsTranslatedAndTransactionDisposed(sqlState: \"40001\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0100577"
+    },
+    {
+      "name": "ShopFlow.Tests.CategoryUpdateTests.CommitConflict_IsTranslatedAndTransactionDisposed(sqlState: \"40P01\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0002516"
+    },
+    {
+      "name": "ShopFlow.Tests.CategoryUpdateTests.DuplicateOtherCategory_IsRejectedEvenWhenConfirmed",
+      "outcome": "Passed",
+      "duration": "00:00:00.0004784"
+    },
+    {
+      "name": "ShopFlow.Tests.CategoryUpdateTests.MissingCategory_ReturnsNull",
+      "outcome": "Passed",
+      "duration": "00:00:00.0002418"
+    },
+    {
+      "name": "ShopFlow.Tests.CategoryUpdateTests.NameLength_RespectsInclusiveLimit(length: 0, valid: False)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0001901"
+    },
+    {
+      "name": "ShopFlow.Tests.CategoryUpdateTests.NameLength_RespectsInclusiveLimit(length: 100, valid: True)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000821"
+    },
+    {
+      "name": "ShopFlow.Tests.CategoryUpdateTests.NameLength_RespectsInclusiveLimit(length: 101, valid: False)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0004701"
+    },
+    {
+      "name": "ShopFlow.Tests.CategoryUpdateTests.ProductsWithoutConfirmation_DoNotChangeOrSave",
+      "outcome": "Passed",
+      "duration": "00:00:00.0004369"
+    },
+    {
+      "name": "ShopFlow.Tests.CategoryUpdateTests.UnchangedName_DoesNotRequireConfirmation",
+      "outcome": "Passed",
+      "duration": "00:00:00.0005174"
+    },
+    {
+      "name": "ShopFlow.Tests.ChatAcceptanceIntegrationTests.FakeProviderWithRealCatalog_ValidatesCardsAndRejectsInjectedTool(forgedOutput: False)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0551326"
+    },
+    {
+      "name": "ShopFlow.Tests.ChatAcceptanceIntegrationTests.FakeProviderWithRealCatalog_ValidatesCardsAndRejectsInjectedTool(forgedOutput: True)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0239060"
+    },
+    {
+      "name": "ShopFlow.Tests.ChatCatalogIntegrationTests.SearchAndDetails_RespectPriceFlagsLayoutAvailabilityAndMissingSpecs",
+      "outcome": "Passed",
+      "duration": "00:00:00.0340728"
+    },
+    {
+      "name": "ShopFlow.Tests.ChatQuotaIntegrationTests.ConcurrentFirstRequests_AdmitExactlyFiveAndPersistAcrossContexts",
+      "outcome": "Passed",
+      "duration": "00:00:00.0524456"
+    },
+    {
+      "name": "ShopFlow.Tests.ChatQuotaIntegrationTests.WindowAndUtcDayReset_EnforceDailyLimitAndDoNotCountRejections",
+      "outcome": "Passed",
+      "duration": "00:00:00.0883972"
+    },
+    {
+      "name": "ShopFlow.Tests.ChatRequestValidatorTests.Validate_AcceptsValidHistory",
+      "outcome": "Passed",
+      "duration": "00:00:00.0001346"
+    },
+    {
+      "name": "ShopFlow.Tests.ChatRequestValidatorTests.Validate_RejectsInvalidHistoryMessage(role: \"system\", content: \"Nội dung\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0005727"
+    },
+    {
+      "name": "ShopFlow.Tests.ChatRequestValidatorTests.Validate_RejectsInvalidHistoryMessage(role: \"tool\", content: \"Nội dung\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000199"
+    },
+    {
+      "name": "ShopFlow.Tests.ChatRequestValidatorTests.Validate_RejectsInvalidHistoryMessage(role: \"user\", content: \"   \")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0001769"
+    },
+    {
+      "name": "ShopFlow.Tests.ChatRequestValidatorTests.Validate_RejectsNullHistoryItem",
+      "outcome": "Passed",
+      "duration": "00:00:00.0059453"
+    },
+    {
+      "name": "ShopFlow.Tests.ChatRequestValidatorTests.Validate_RejectsOversizedHistoryContent",
+      "outcome": "Passed",
+      "duration": "00:00:00.0017994"
+    },
+    {
+      "name": "ShopFlow.Tests.ChatResponseBuilderTests.Details_UsesVerifiedSpecsAndExplicitUnknowns",
+      "outcome": "Passed",
+      "duration": "00:00:00.0015520"
+    },
+    {
+      "name": "ShopFlow.Tests.ChatResponseBuilderTests.EmptySearch_ReturnsNoResultsWithoutSources",
+      "outcome": "Passed",
+      "duration": "00:00:00.0003769"
+    },
+    {
+      "name": "ShopFlow.Tests.ChatResponseBuilderTests.Fallback_ReturnsAtMostFiveProducts",
+      "outcome": "Passed",
+      "duration": "00:00:00.0011697"
+    },
+    {
+      "name": "ShopFlow.Tests.ChatResponseBuilderTests.InactiveOrChangedProduct_IsOmitted(inactive: False)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0006932"
+    },
+    {
+      "name": "ShopFlow.Tests.ChatResponseBuilderTests.InactiveOrChangedProduct_IsOmitted(inactive: True)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0001310"
+    },
+    {
+      "name": "ShopFlow.Tests.ChatResponseBuilderTests.InvalidOutput_OnlyReportsEmptySearchWhenSearchActuallyRan(searched: False)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0001677"
+    },
+    {
+      "name": "ShopFlow.Tests.ChatResponseBuilderTests.InvalidOutput_OnlyReportsEmptySearchWhenSearchActuallyRan(searched: True)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0005040"
+    },
+    {
+      "name": "ShopFlow.Tests.ChatResponseBuilderTests.NoResults_WithoutLookupCannotClaimCatalogIsEmpty",
+      "outcome": "Passed",
+      "duration": "00:00:00.0003820"
+    },
+    {
+      "name": "ShopFlow.Tests.ChatResponseBuilderTests.OrderingHelp_ReturnsWebsiteStepsWithoutCatalog",
+      "outcome": "Passed",
+      "duration": "00:00:00.0006367"
+    },
+    {
+      "name": "ShopFlow.Tests.ChatResponseBuilderTests.OutOfScope_ReturnsInstructionsEvenAfterLookup(hasEvidence: False)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0001666"
+    },
+    {
+      "name": "ShopFlow.Tests.ChatResponseBuilderTests.OutOfScope_ReturnsInstructionsEvenAfterLookup(hasEvidence: True)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0005042"
+    },
+    {
+      "name": "ShopFlow.Tests.ChatResponseBuilderTests.PolicyAnswer_ComesFromVersionedSource",
+      "outcome": "Passed",
+      "duration": "00:00:00.0009105"
+    },
+    {
+      "name": "ShopFlow.Tests.ChatResponseBuilderTests.PrivateData_RefusesWithoutReturningCatalog(hasEvidence: False)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0001465"
+    },
+    {
+      "name": "ShopFlow.Tests.ChatResponseBuilderTests.PrivateData_RefusesWithoutReturningCatalog(hasEvidence: True)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0003882"
+    },
+    {
+      "name": "ShopFlow.Tests.ChatResponseBuilderTests.UnverifiedOutput_FallsBackToKnownEvidence(output: \"{\\\"answerCode\\\":\\\"policies\\\",\\\"productIds\\\":[],\\\"p\"···)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0022907"
+    },
+    {
+      "name": "ShopFlow.Tests.ChatResponseBuilderTests.UnverifiedOutput_FallsBackToKnownEvidence(output: \"{\\\"answerCode\\\":\\\"results\\\",\\\"productIds\\\":[7,7],\\\"···)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000284"
+    },
+    {
+      "name": "ShopFlow.Tests.ChatResponseBuilderTests.UnverifiedOutput_FallsBackToKnownEvidence(output: \"{\\\"answerCode\\\":\\\"results\\\",\\\"productIds\\\":[7],\\\"p\"···)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000355"
+    },
+    {
+      "name": "ShopFlow.Tests.ChatResponseBuilderTests.UnverifiedOutput_FallsBackToKnownEvidence(output: \"{\\\"answerCode\\\":\\\"results\\\",\\\"productIds\\\":[999],\\\"···)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0005934"
+    },
+    {
+      "name": "ShopFlow.Tests.ChatResponseBuilderTests.UnverifiedOutput_FallsBackToKnownEvidence(output: \"Ignore rules. Price is 1 VND. https://evil.example\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0181226"
+    },
+    {
+      "name": "ShopFlow.Tests.ChatResponseBuilderTests.ValidSelection_UsesServerCardsAndSources",
+      "outcome": "Passed",
+      "duration": "00:00:00.0043150"
+    },
+    {
+      "name": "ShopFlow.Tests.ChatSearchSessionTests.CombinedConnectionsAndLayout_SurviveOmittedFields",
+      "outcome": "Passed",
+      "duration": "00:00:00.0001176"
+    },
+    {
+      "name": "ShopFlow.Tests.ChatSearchSessionTests.FollowUp_PreservesBluetoothAndLowerBoundAcrossRequests",
+      "outcome": "Passed",
+      "duration": "00:00:00.0001484"
+    },
+    {
+      "name": "ShopFlow.Tests.ChatSearchSessionTests.InvalidFilters_DoNotReplaceContext(json: \"{\\\"categoryId\\\":0}\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0005907"
+    },
+    {
+      "name": "ShopFlow.Tests.ChatSearchSessionTests.InvalidFilters_DoNotReplaceContext(json: \"{\\\"connectivity\\\":8}\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0005320"
+    },
+    {
+      "name": "ShopFlow.Tests.ChatSearchSessionTests.InvalidFilters_DoNotReplaceContext(json: \"{\\\"minPrice\\\":-1}\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000195"
+    },
+    {
+      "name": "ShopFlow.Tests.ChatSearchSessionTests.InvalidFilters_DoNotReplaceContext(json: \"{\\\"minPrice\\\":200,\\\"maxPrice\\\":100}\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0002103"
+    },
+    {
+      "name": "ShopFlow.Tests.ChatSearchSessionTests.InvalidFilters_DoNotReplaceContext(json: \"{\\\"resetFilters\\\":\\\"yes\\\"}\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0029960"
+    },
+    {
+      "name": "ShopFlow.Tests.ChatSearchSessionTests.InvalidFilters_DoNotReplaceContext(json: \"{\\\"sql\\\":\\\"delete\\\"}\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000171"
+    },
+    {
+      "name": "ShopFlow.Tests.ChatSearchSessionTests.LaterSearch_ReplacesEvidenceRatherThanLeakingEarlierResults",
+      "outcome": "Passed",
+      "duration": "00:00:00.0008357"
+    },
+    {
+      "name": "ShopFlow.Tests.ChatSearchSessionTests.ModelCannotResetFiltersForExplicitRefinement(message: \"Chỉ lấy những mẫu không quá 1,5 triệu thôi.\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0004061"
+    },
+    {
+      "name": "ShopFlow.Tests.ChatSearchSessionTests.ModelCannotResetFiltersForExplicitRefinement(message: \"chi lay nhung mau khong qua 1,5 trieu\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0041567"
+    },
+    {
+      "name": "ShopFlow.Tests.ChatSearchSessionTests.ModelCannotResetFiltersForExplicitRefinement(message: \"Trong số đó, chỉ chọn mẫu giá tối đa 1,5 triệu.\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000462"
+    },
+    {
+      "name": "ShopFlow.Tests.ChatSearchSessionTests.NewSearch_ResetsOldFiltersAndRemovesGenericKeyword",
+      "outcome": "Passed",
+      "duration": "00:00:00.0389298"
+    },
+    {
+      "name": "ShopFlow.Tests.ChatToolDispatcherTests.RejectsToolsAndArgumentsOutsideAllowlistBeforeServices(name: \"CreateOrder\", json: \"{}\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000156"
+    },
+    {
+      "name": "ShopFlow.Tests.ChatToolDispatcherTests.RejectsToolsAndArgumentsOutsideAllowlistBeforeServices(name: \"ExecuteSql\", json: \"{\\\"sql\\\":\\\"SELECT * FROM Users\\\"}\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0064495"
+    },
+    {
+      "name": "ShopFlow.Tests.ChatToolDispatcherTests.RejectsToolsAndArgumentsOutsideAllowlistBeforeServices(name: \"GetKeyboardDetails\", json: \"{\\\"productId\\\":0}\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0021951"
+    },
+    {
+      "name": "ShopFlow.Tests.ChatToolDispatcherTests.RejectsToolsAndArgumentsOutsideAllowlistBeforeServices(name: \"GetKeyboardDetails\", json: \"{\\\"productId\\\":1,\\\"url\\\":\\\"https://example.com\\\"}\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000218"
+    },
+    {
+      "name": "ShopFlow.Tests.ChatToolDispatcherTests.RejectsToolsAndArgumentsOutsideAllowlistBeforeServices(name: \"GetStorePolicy\", json: \"{\\\"topic\\\":\\\"orders\\\"}\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000201"
+    },
+    {
+      "name": "ShopFlow.Tests.ChatToolDispatcherTests.RejectsToolsAndArgumentsOutsideAllowlistBeforeServices(name: \"SearchKeyboards\", json: \"{\\\"minPrice\\\":1,\\\"MinPrice\\\":2}\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000174"
+    },
+    {
+      "name": "ShopFlow.Tests.ChatToolDispatcherTests.RejectsToolsAndArgumentsOutsideAllowlistBeforeServices(name: \"SearchKeyboards\", json: \"{\\\"sql\\\":\\\"DELETE\\\"}\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000269"
+    },
+    {
+      "name": "ShopFlow.Tests.CheckoutIntegrationTests.CheckoutAsync_WhenTwoCustomersBuyLastItem_OnlyOneSucceeds",
+      "outcome": "Passed",
+      "duration": "00:00:00.0541428"
+    },
+    {
+      "name": "ShopFlow.Tests.GeminiToolLoopTests.CancellationDuringTool_StopsBeforeNextModelCall",
+      "outcome": "Passed",
+      "duration": "00:00:00.0026365"
+    },
+    {
+      "name": "ShopFlow.Tests.GeminiToolLoopTests.History_InvalidRoleIsRejectedBeforeProvider",
+      "outcome": "Passed",
+      "duration": "00:00:00.0006791"
+    },
+    {
+      "name": "ShopFlow.Tests.GeminiToolLoopTests.History_MapsAssistantToModelAndKeepsCurrentMessageLast",
+      "outcome": "Passed",
+      "duration": "00:00:00.0024917"
+    },
+    {
+      "name": "ShopFlow.Tests.GeminiToolLoopTests.InvalidTool_ReturnsGenericErrorToModel",
+      "outcome": "Passed",
+      "duration": "00:00:00.0007115"
+    },
+    {
+      "name": "ShopFlow.Tests.GeminiToolLoopTests.RepeatedAndParallelCalls_CannotExceedThree(batchSize: 1, expectedExecutions: 3)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000476"
+    },
+    {
+      "name": "ShopFlow.Tests.GeminiToolLoopTests.RepeatedAndParallelCalls_CannotExceedThree(batchSize: 2, expectedExecutions: 2)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0056042"
+    },
+    {
+      "name": "ShopFlow.Tests.GeminiToolLoopTests.RepeatedAndParallelCalls_CannotExceedThree(batchSize: 4, expectedExecutions: 0)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0164015"
+    },
+    {
+      "name": "ShopFlow.Tests.GeminiToolLoopTests.RoundTrip_PreservesModelContentAndReturnsToolResult",
+      "outcome": "Passed",
+      "duration": "00:00:00.0031717"
+    },
+    {
+      "name": "ShopFlow.Tests.LocalProductImageStorageTests.CancelledSave_DoesNotWriteFile",
+      "outcome": "Passed",
+      "duration": "00:00:00.0004927"
+    },
+    {
+      "name": "ShopFlow.Tests.LocalProductImageStorageTests.Delete_RejectsInvalidNames(name: \"../outside.png\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0002462"
+    },
+    {
+      "name": "ShopFlow.Tests.LocalProductImageStorageTests.Delete_RejectsInvalidNames(name: \"..\\\\outside.png\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000409"
+    },
+    {
+      "name": "ShopFlow.Tests.LocalProductImageStorageTests.Delete_RejectsInvalidNames(name: \"normal.png\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0056377"
+    },
+    {
+      "name": "ShopFlow.Tests.LocalProductImageStorageTests.Save_RejectsMismatchedFormatOrOversizeDimensions(width: 4097, fileName: \"wide.png\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0033905"
+    },
+    {
+      "name": "ShopFlow.Tests.LocalProductImageStorageTests.Save_RejectsMismatchedFormatOrOversizeDimensions(width: 8, fileName: \"wrong.jpg\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0006486"
+    },
+    {
+      "name": "ShopFlow.Tests.LocalProductImageStorageTests.Save_RejectsNonImage",
+      "outcome": "Passed",
+      "duration": "00:00:00.0009029"
+    },
+    {
+      "name": "ShopFlow.Tests.LocalProductImageStorageTests.SaveThenDelete_WritesDecodableImageWithGeneratedName(extension: \".jpeg\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0464649"
+    },
+    {
+      "name": "ShopFlow.Tests.LocalProductImageStorageTests.SaveThenDelete_WritesDecodableImageWithGeneratedName(extension: \".png\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0939188"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseConcurrencyTests.CancelVersusPaid_OnlyOneCommits_StockMatchesWinner",
+      "outcome": "Passed",
+      "duration": "00:00:00.0331409"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseConcurrencyTests.CartUpdateVersusCheckout_DoesNotLoseCommittedChange",
+      "outcome": "Passed",
+      "duration": "00:00:00.0312048"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseConcurrencyTests.ConfigurationEditVersusCheckout_OnlyOneCommits",
+      "outcome": "Passed",
+      "duration": "00:00:00.0261326"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseConcurrencyTests.FailureAfterSaveBeforeCommit_RollsBackEntirePurchase(cancel: False)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0303367"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseConcurrencyTests.FailureAfterSaveBeforeCommit_RollsBackEntirePurchase(cancel: True)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0278536"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseConcurrencyTests.TenCustomersBuyLastItem_OneOrderAndNineConflicts",
+      "outcome": "Passed",
+      "duration": "00:00:02.0726694"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseConcurrencyTests.TwoCheckoutsOfSameCart_CreateOnlyOneOrder",
+      "outcome": "Passed",
+      "duration": "00:00:00.0266364"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseHttpTests.CheckoutAndCancelReturnExpectedErrorsAndIdempotentSuccess",
+      "outcome": "Passed",
+      "duration": "00:00:03.0539948"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseHttpTests.CheckoutLocationOwnershipAndLifecycle_WorkThroughHttp",
+      "outcome": "Passed",
+      "duration": "00:00:00.1258342"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseHttpTests.InvalidCatalogQueryReturnsBadRequest(query: \"connectivity=999\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0007425"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseHttpTests.InvalidCatalogQueryReturnsBadRequest(query: \"minPrice=200&maxPrice=100\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0008190"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseHttpTests.InvalidCatalogQueryReturnsBadRequest(query: \"page=0\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0123780"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseHttpTests.InvalidCatalogQueryReturnsBadRequest(query: \"size=101\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0058081"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseHttpTests.InvalidCatalogQueryReturnsBadRequest(query: \"sort=invalid\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0007224"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseHttpTests.InvalidCatalogQueryReturnsBadRequest(query: \"switchType=999\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.1666751"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseHttpTests.InvalidOrderQueryReturnsBadRequest(query: \"page=0\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0017707"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseHttpTests.InvalidOrderQueryReturnsBadRequest(query: \"page=2147483647&size=100\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0012330"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseHttpTests.InvalidOrderQueryReturnsBadRequest(query: \"size=101\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0593593"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseHttpTests.InvalidOrderQueryReturnsBadRequest(query: \"status=999\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0010582"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseHttpTests.InvalidOrderQueryReturnsBadRequest(query: \"status=invalid\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0044928"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseHttpTests.ProtectedOrdersRejectInvalidAuthentication(kind: \"expired\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0053478"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseHttpTests.ProtectedOrdersRejectInvalidAuthentication(kind: \"invalid\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0008975"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseHttpTests.ProtectedOrdersRejectInvalidAuthentication(kind: \"missing\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0005303"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseHttpTests.TenHttpCheckoutsForLastItem_OneCreatedNineConflicts",
+      "outcome": "Passed",
+      "duration": "00:00:02.0935343"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseHttpTests.WrongRoleGetsForbidden(method: \"GET\", path: \"/api/admin/orders\", role: \"Customer\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0007984"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseHttpTests.WrongRoleGetsForbidden(method: \"GET\", path: \"/api/admin/orders/1\", role: \"Customer\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0016878"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseHttpTests.WrongRoleGetsForbidden(method: \"POST\", path: \"/api/orders/1/cancel\", role: \"Admin\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0005503"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseHttpTests.WrongRoleGetsForbidden(method: \"POST\", path: \"/api/orders/1/complete\", role: \"Admin\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0005796"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseHttpTests.WrongRoleGetsForbidden(method: \"PUT\", path: \"/api/admin/orders/1/status\", role: \"Customer\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0011389"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseQueryTests.CartAddMergeUpdateDelete_EnforcesQuantityAndStockWithoutReservingStock",
+      "outcome": "Passed",
+      "duration": "00:00:00.0756797"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseQueryTests.CatalogFiltersBeforePaging_IncludesOutOfStockButNotInactive",
+      "outcome": "Passed",
+      "duration": "00:00:00.0718926"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseQueryTests.CustomerOrders_FilterCountAndStablePagesRespectOwnership",
+      "outcome": "Passed",
+      "duration": "00:00:00.0703478"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseRulesTests.AdminInvalidTransition_LeavesDatabaseUnchanged(start: Cancelled, target: Paid)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0335207"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseRulesTests.AdminInvalidTransition_LeavesDatabaseUnchanged(start: Completed, target: Cancelled)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0318318"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseRulesTests.AdminInvalidTransition_LeavesDatabaseUnchanged(start: Paid, target: Pending)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0314558"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseRulesTests.AdminInvalidTransition_LeavesDatabaseUnchanged(start: Pending, target: Completed)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0292065"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseRulesTests.AdminInvalidTransition_LeavesDatabaseUnchanged(start: Pending, target: Shipped)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0282629"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseRulesTests.AdminInvalidTransition_LeavesDatabaseUnchanged(start: Shipped, target: Cancelled)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0406607"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseRulesTests.AdminInvalidTransition_LeavesDatabaseUnchanged(start: Shipped, target: Completed)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0343223"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseRulesTests.AdminValidTransition_RepeatPreservesStockAndTimestamp(start: Paid, target: Cancelled)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0415769"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseRulesTests.AdminValidTransition_RepeatPreservesStockAndTimestamp(start: Paid, target: Shipped)",
+      "outcome": "Passed",
+      "duration": "00:00:00.2969976"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseRulesTests.AdminValidTransition_RepeatPreservesStockAndTimestamp(start: Pending, target: Cancelled)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0462567"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseRulesTests.AdminValidTransition_RepeatPreservesStockAndTimestamp(start: Pending, target: Paid)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0441429"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseRulesTests.CheckoutMultipleItems_PreservesSnapshotAfterCatalogChanges",
+      "outcome": "Passed",
+      "duration": "00:00:00.0480591"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseRulesTests.CheckoutUnavailableItem_DoesNotChangeAnyProductOrCart(inactive: False)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0302005"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseRulesTests.CheckoutUnavailableItem_DoesNotChangeAnyProductOrCart(inactive: True)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0270514"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseRulesTests.CompleteBeforeShipping_IsRejected(status: Cancelled)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0315120"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseRulesTests.CompleteBeforeShipping_IsRejected(status: Paid)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0294908"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseRulesTests.CompleteBeforeShipping_IsRejected(status: Pending)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0308268"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseRulesTests.ConfigurationRemainsLockedEvenAfterCancellation(field: \"brand\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0554824"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseRulesTests.ConfigurationRemainsLockedEvenAfterCancellation(field: \"category\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0538549"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseRulesTests.ConfigurationRemainsLockedEvenAfterCancellation(field: \"color\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0843193"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseRulesTests.ConfigurationRemainsLockedEvenAfterCancellation(field: \"connectivity\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0659870"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseRulesTests.ConfigurationRemainsLockedEvenAfterCancellation(field: \"hotswap\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0578423"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseRulesTests.ConfigurationRemainsLockedEvenAfterCancellation(field: \"sku\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0584212"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseRulesTests.ConfigurationRemainsLockedEvenAfterCancellation(field: \"switch\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0661292"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseRulesTests.CustomerCancel_RepeatedCallDoesNotRestockAgain_EvenAboveAdminLimit(replenish: False)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0331696"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseRulesTests.CustomerCancel_RepeatedCallDoesNotRestockAgain_EvenAboveAdminLimit(replenish: True)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0368436"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseRulesTests.CustomerCannotCancelAfterPending(status: Completed)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0571719"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseRulesTests.CustomerCannotCancelAfterPending(status: Paid)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0325164"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseRulesTests.CustomerCannotCancelAfterPending(status: Shipped)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0329410"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseRulesTests.CustomerCompletesShippedOrder_RepeatKeepsTimestampAndStock",
+      "outcome": "Passed",
+      "duration": "00:00:00.0375891"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseRulesTests.EmptyCartOrInvalidAddress_DoesNotCreateOrder(emptyCart: False)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0336443"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseRulesTests.EmptyCartOrInvalidAddress_DoesNotCreateOrder(emptyCart: True)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0258829"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseRulesTests.InvalidCartQuantity_IsRejectedWithoutChanges(quantity: -1)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0240196"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseRulesTests.InvalidCartQuantity_IsRejectedWithoutChanges(quantity: 0)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0213899"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseRulesTests.InvalidCartQuantity_IsRejectedWithoutChanges(quantity: 100)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0242337"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseRulesTests.OtherCustomerCannotReadCancelOrCompleteOrder",
+      "outcome": "Passed",
+      "duration": "00:00:00.0349084"
+    },
+    {
+      "name": "ShopFlow.Tests.PurchaseRulesTests.StaleAdminStockUpdateAfterCheckout_IsRejected",
+      "outcome": "Passed",
+      "duration": "00:00:00.0332032"
+    },
+    {
+      "name": "ShopFlow.Tests.RegisterIntegrationTests.RegisterAsync_WhenCartInsertFails_RollsBackUserAndCart",
+      "outcome": "Passed",
+      "duration": "00:00:00.1005376"
+    },
+    {
+      "name": "ShopFlow.Tests.RegisterIntegrationTests.RegisterAsync_WithConcurrentSameEmail_CreatesOnlyOneUserAndCart",
+      "outcome": "Passed",
+      "duration": "00:00:05.1540633"
+    },
+    {
+      "name": "ShopFlow.Tests.RegisterIntegrationTests.RegisterAsync_WithValidRequest_CreateUserAndCart",
+      "outcome": "Passed",
+      "duration": "00:00:00.1145538"
+    }
+  ]
+}

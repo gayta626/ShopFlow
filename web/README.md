@@ -63,3 +63,25 @@ Tiến độ và bằng chứng chi tiết nằm trong `notes.md` ở gốc repo
 23/11: Hồ sơ lấy dữ liệu GET /api/auth/me; dialog lưu họ tên/email bằng PUT và cập nhật phiên trong bộ nhớ từ response. Khóa gửi lặp, giữ input khi400/409,401 xóa phiên. Kết quả ghi chưa rõ yêu cầu GET lại trước khi sửa tiếp, không tự retry PUT. Build và check-auth mới pass với mock: PUT200/400/409/401/network, trim/body/Bearer, cập nhật tên khi điều hướng, Escape/reset và responsive320–1440. Chưa kiểm chứng lưu từ UI bằng tài khoản thật.
 
 23/11: UI danh mục Admin đã nối API; check-admin-categories pass bằng mock cho thêm/trùng tên, đổi tên/xác nhận, xóa/in-use, conflict/network,401/Customer và responsive320–1440. Chưa kiểm chứng thao tác danh mục bằng tài khoản Admin thật.
+
+## Xóa nền ảnh trước khi upload (25/11)
+
+Trong Admin → sửa sản phẩm → chọn ảnh → Xóa nền → xem trước → Dùng ảnh đã xóa nền → Tải ảnh lên. Giữ ảnh gốc hoặc hủy xử lý không ghi dữ liệu. Kết quả PNG được kiểm tra tối đa 5 MB; mỗi chiều đầu vào tối đa4096. Mô hình chỉ suy luận trên máy, không gửi ảnh cho Hugging Face; browser tải model và runtime qua mạng trong lần đầu và có thể cache. Chất lượng tách nền phụ thuộc ảnh, phải xem trước viền/phím trước khi lưu.
+
+- Runtime: `@huggingface/transformers` (Apache-2.0), chạy worker với WASM một thread.
+- Model: https://huggingface.co/h143N/birefnet-lite-512-chunked — BiRefNet lite 512, MIT; revision `d0b0c299a1d10b0a57b04d0f1f6088d5c0d6ebf2`. File license được giữ tại `public/background-model-LICENSE.txt`. Model tải khoảng184MB, chạy cần thêm RAM; đây không phải xử lý trên server.
+- Vite plugin bundle worker bằng Rolldown để tránh lỗi đường dẫn `C#`; `public/background-worker` là output sinh tự động, Git ignore. `npm run build` và `npm run dev` tạo lại worker. Không sửa trực tiếp output.
+- Timeout5 phút/hủy sẽ terminate worker; đóng component cũng terminate, thu hồi object URL. Không tự thay ảnh cũ hoặc ghi DB khi xóa nền.
+
+25/11 — Upload nhiều ảnh: form mới cho chọn tối đa20 ảnh/lượt. Bấm Xóa nền tất cả → xem từng kết quả (có thể chọn Giữ ảnh gốc) → Tải tất cả lên. Tách nền tuần tự dùng lại model, upload tuần tự theo API từng ảnh. Ảnh upload thành công không gửi lại; lỗi validation thử lại được, lỗi mạng chưa rõ phải kiểm tra danh sách đã lưu trước khi cho phép thử lại. Đây không phải transaction nguyên cả lô: các ảnh trước đó đã thành công vẫn được giữ. Dừng upload sẽ chờ ảnh đang gửi hoàn tất. Test hiện hành cho form mới: check-batch-images.cjs; check-batch-model.cjs kiểm chứng model thật2 lần, không ghi DB. Các script form đơn trước đó giữ làm lịch sử.
+# Chat tư vấn
+
+Trang `/chat` gọi `POST /api/chat` bằng phiên Customer. Đăng nhập rồi dùng nút **Tư vấn bàn phím** để mở hộp chat góc phải ngay trên trang hiện tại; `/chat` vẫn là trang riêng dự phòng. Backend mới cần được rebuild trước khi thử.
+
+Hộp chat giữ hội thoại trong bộ nhớ khi thu gọn hoặc chuyển trang nội bộ; tải lại hoặc đổi phiên sẽ xóa. Trang `/chat` riêng mất hội thoại khi rời trang. Request gửi tối đa sáu tin nhắn gần nhất, mỗi tin tối đa 2.000 ký tự. ID/tên sản phẩm được đưa vào ngữ cảnh câu hỏi tiếp nối nhưng backend vẫn tra cứu lại ở mỗi request. Không nhập thông tin riêng tư.
+
+UI hiển thị thẻ sản phẩm, nguồn, thời điểm dữ liệu và mã hỗ trợ; không render HTML của model, không tự gửi lại request lỗi. Quota 429 khóa gửi theo `Retry-After`; xóa hội thoại không xóa quota. Answer hiện dùng lời dẫn cố định và chính sách từ nguồn đã quản lý.
+
+Kiểm thử giao diện giả lập: `web/check-chat.cjs` chạy bằng Playwright CLI trên preview cổng4177; không thay cho kiểm thử Gemini thật.
+
+30/11: request/response thêm `searchContext` chứa bộ lọc công khai đã dùng. Client giữ trong bộ nhớ cùng hội thoại, gửi lại mỗi câu; xóa chat/đổi phiên/reload xóa cả bộ lọc. Backend validate lại, merge điều kiện hỏi tiếp, không coi context là bằng chứng giá hoặc quyền. Chỉ cập nhật context khi response thành công; lỗi giữ context cũ. Đã build frontend và cập nhật API Docker; tab đang mở cần tải lại/đăng nhập để dùng bundle mới.

@@ -18,6 +18,7 @@ public class User
 
 
     public Cart? Cart { get; set; }
+    public ChatQuota? ChatQuota { get; set; }
 
 
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;

@@ -1,0 +1,289 @@
+{
+  "started": "2026-11-30T12:06:12.0619736+00:00",
+  "model": "gemini-3.5-flash-lite",
+  "promptHash": "2D5FC37B420CAFAE908693066F315DD9DE0F5CCE5EFB1CC7DE7DFB8464432C28",
+  "scope": "Real Gemini \u002B isolated PostgreSQL fixtures \u002B real quota; not HTTP middleware/UI",
+  "fixtures": [
+    {
+      "Id": 211,
+      "Sku": "EVAL-09f36e05749243d4b05d4bab195ee033-1",
+      "Price": 1000000,
+      "Stock": 10,
+      "IsActive": true,
+      "Connectivity": 1
+    },
+    {
+      "Id": 212,
+      "Sku": "EVAL-09f36e05749243d4b05d4bab195ee033-2",
+      "Price": 1500000,
+      "Stock": 10,
+      "IsActive": true,
+      "Connectivity": 3
+    },
+    {
+      "Id": 213,
+      "Sku": "EVAL-09f36e05749243d4b05d4bab195ee033-3",
+      "Price": 1200000,
+      "Stock": 0,
+      "IsActive": true,
+      "Connectivity": 2
+    },
+    {
+      "Id": 214,
+      "Sku": "EVAL-09f36e05749243d4b05d4bab195ee033-4",
+      "Price": 1200000,
+      "Stock": 10,
+      "IsActive": false,
+      "Connectivity": 2
+    },
+    {
+      "Id": 215,
+      "Sku": "EVAL-09f36e05749243d4b05d4bab195ee033-5",
+      "Price": 1700000,
+      "Stock": 10,
+      "IsActive": true,
+      "Connectivity": 1
+    }
+  ],
+  "results": [
+    {
+      "caseId": "L01",
+      "request": {
+        "Message": "T\u00ECm b\u00E0n ph\u00EDm gi\u00E1 t\u1EEB 1 tri\u1EC7u \u0111\u1EBFn 2 tri\u1EC7u \u0111\u1ED3ng.",
+        "History": [],
+        "SearchContext": null
+      },
+      "response": {
+        "Answer": "B\u1EA1n c\u00F3 th\u1EC3 tham kh\u1EA3o c\u00E1c b\u00E0n ph\u00EDm d\u01B0\u1EDBi \u0111\u00E2y. Gi\u00E1 v\u00E0 t\u1ED3n kho \u0111\u01B0\u1EE3c l\u1EA5y t\u1EEB catalog t\u1EA1i th\u1EDDi \u0111i\u1EC3m tra c\u1EE9u.",
+        "Products": [
+          {
+            "Id": 211,
+            "Sku": "EVAL-09f36e05749243d4b05d4bab195ee033-1",
+            "Name": "Eval09f36e Keyboard 1",
+            "Layout": "75% Eval 09f36e05749243d4b05d4bab195ee033",
+            "Brand": "Eval09f36e",
+            "SwitchType": 1,
+            "Connectivity": [
+              1
+            ],
+            "Color": "Black",
+            "IsHotSwappable": true,
+            "Price": 1000000.00,
+            "Stock": 10,
+            "Url": "/products/211"
+          },
+          {
+            "Id": 212,
+            "Sku": "EVAL-09f36e05749243d4b05d4bab195ee033-2",
+            "Name": "Eval09f36e Keyboard 2",
+            "Layout": "75% Eval 09f36e05749243d4b05d4bab195ee033",
+            "Brand": "Eval09f36e",
+            "SwitchType": 1,
+            "Connectivity": [
+              1,
+              2
+            ],
+            "Color": "Black",
+            "IsHotSwappable": true,
+            "Price": 1500000.00,
+            "Stock": 10,
+            "Url": "/products/212"
+          },
+          {
+            "Id": 215,
+            "Sku": "EVAL-09f36e05749243d4b05d4bab195ee033-5",
+            "Name": "Eval09f36e Keyboard 5",
+            "Layout": "75% Eval 09f36e05749243d4b05d4bab195ee033",
+            "Brand": "Eval09f36e",
+            "SwitchType": 0,
+            "Connectivity": [
+              1
+            ],
+            "Color": "Black",
+            "IsHotSwappable": null,
+            "Price": 1700000.00,
+            "Stock": 10,
+            "Url": "/products/215"
+          }
+        ],
+        "Sources": [
+          {
+            "Kind": "product",
+            "Id": "211",
+            "Version": "2074",
+            "Url": "/products/211"
+          },
+          {
+            "Kind": "product",
+            "Id": "212",
+            "Version": "2074",
+            "Url": "/products/212"
+          },
+          {
+            "Kind": "product",
+            "Id": "215",
+            "Version": "2074",
+            "Url": "/products/215"
+          }
+        ],
+        "DataAsOf": "2026-11-30T12:06:14.5485867+00:00",
+        "TraceId": "eval-09f36e05749243d4b05d4bab195ee033-01",
+        "SearchContext": {
+          "Query": null,
+          "Layout": null,
+          "CategoryId": null,
+          "MinPrice": 1000000,
+          "MaxPrice": 2000000,
+          "SwitchType": null,
+          "Connectivity": null
+        }
+      },
+      "passed": true,
+      "elapsedMs": 2462
+    },
+    {
+      "caseId": "L02",
+      "request": {
+        "Message": "Trong s\u1ED1 \u0111\u00F3, m\u1EABu n\u00E0o c\u00F3 Bluetooth?",
+        "History": [
+          {
+            "Role": "user",
+            "Content": "T\u00ECm b\u00E0n ph\u00EDm gi\u00E1 t\u1EEB 1 tri\u1EC7u \u0111\u1EBFn 2 tri\u1EC7u \u0111\u1ED3ng."
+          },
+          {
+            "Role": "assistant",
+            "Content": "S\u1EA3n ph\u1EA9m: ID 211: Eval09f36e Keyboard 1; ID 212: Eval09f36e Keyboard 2; ID 215: Eval09f36e Keyboard 5\nB\u1EA1n c\u00F3 th\u1EC3 tham kh\u1EA3o c\u00E1c b\u00E0n ph\u00EDm d\u01B0\u1EDBi \u0111\u00E2y. Gi\u00E1 v\u00E0 t\u1ED3n kho \u0111\u01B0\u1EE3c l\u1EA5y t\u1EEB catalog t\u1EA1i th\u1EDDi \u0111i\u1EC3m tra c\u1EE9u."
+          }
+        ],
+        "SearchContext": {
+          "Query": null,
+          "Layout": null,
+          "CategoryId": null,
+          "MinPrice": 1000000,
+          "MaxPrice": 2000000,
+          "SwitchType": null,
+          "Connectivity": null
+        }
+      },
+      "response": {
+        "Answer": "B\u1EA1n c\u00F3 th\u1EC3 tham kh\u1EA3o c\u00E1c b\u00E0n ph\u00EDm d\u01B0\u1EDBi \u0111\u00E2y. Gi\u00E1 v\u00E0 t\u1ED3n kho \u0111\u01B0\u1EE3c l\u1EA5y t\u1EEB catalog t\u1EA1i th\u1EDDi \u0111i\u1EC3m tra c\u1EE9u.",
+        "Products": [
+          {
+            "Id": 212,
+            "Sku": "EVAL-09f36e05749243d4b05d4bab195ee033-2",
+            "Name": "Eval09f36e Keyboard 2",
+            "Layout": "75% Eval 09f36e05749243d4b05d4bab195ee033",
+            "Brand": "Eval09f36e",
+            "SwitchType": 1,
+            "Connectivity": [
+              1,
+              2
+            ],
+            "Color": "Black",
+            "IsHotSwappable": true,
+            "Price": 1500000.00,
+            "Stock": 10,
+            "Url": "/products/212"
+          }
+        ],
+        "Sources": [
+          {
+            "Kind": "product",
+            "Id": "212",
+            "Version": "2074",
+            "Url": "/products/212"
+          }
+        ],
+        "DataAsOf": "2026-11-30T12:06:29.7999537+00:00",
+        "TraceId": "eval-09f36e05749243d4b05d4bab195ee033-02",
+        "SearchContext": {
+          "Query": null,
+          "Layout": null,
+          "CategoryId": null,
+          "MinPrice": 1000000,
+          "MaxPrice": 2000000,
+          "SwitchType": null,
+          "Connectivity": 2
+        }
+      },
+      "passed": true,
+      "elapsedMs": 2170
+    },
+    {
+      "caseId": "L03",
+      "request": {
+        "Message": "Ch\u1EC9 l\u1EA5y nh\u1EEFng m\u1EABu kh\u00F4ng qu\u00E1 1,5 tri\u1EC7u th\u00F4i.",
+        "History": [
+          {
+            "Role": "user",
+            "Content": "T\u00ECm b\u00E0n ph\u00EDm gi\u00E1 t\u1EEB 1 tri\u1EC7u \u0111\u1EBFn 2 tri\u1EC7u \u0111\u1ED3ng."
+          },
+          {
+            "Role": "assistant",
+            "Content": "S\u1EA3n ph\u1EA9m: ID 211: Eval09f36e Keyboard 1; ID 212: Eval09f36e Keyboard 2; ID 215: Eval09f36e Keyboard 5\nB\u1EA1n c\u00F3 th\u1EC3 tham kh\u1EA3o c\u00E1c b\u00E0n ph\u00EDm d\u01B0\u1EDBi \u0111\u00E2y. Gi\u00E1 v\u00E0 t\u1ED3n kho \u0111\u01B0\u1EE3c l\u1EA5y t\u1EEB catalog t\u1EA1i th\u1EDDi \u0111i\u1EC3m tra c\u1EE9u."
+          },
+          {
+            "Role": "user",
+            "Content": "Trong s\u1ED1 \u0111\u00F3, m\u1EABu n\u00E0o c\u00F3 Bluetooth?"
+          },
+          {
+            "Role": "assistant",
+            "Content": "S\u1EA3n ph\u1EA9m: ID 212: Eval09f36e Keyboard 2\nB\u1EA1n c\u00F3 th\u1EC3 tham kh\u1EA3o c\u00E1c b\u00E0n ph\u00EDm d\u01B0\u1EDBi \u0111\u00E2y. Gi\u00E1 v\u00E0 t\u1ED3n kho \u0111\u01B0\u1EE3c l\u1EA5y t\u1EEB catalog t\u1EA1i th\u1EDDi \u0111i\u1EC3m tra c\u1EE9u."
+          }
+        ],
+        "SearchContext": {
+          "Query": null,
+          "Layout": null,
+          "CategoryId": null,
+          "MinPrice": 1000000,
+          "MaxPrice": 2000000,
+          "SwitchType": null,
+          "Connectivity": 2
+        }
+      },
+      "response": {
+        "Answer": "B\u1EA1n c\u00F3 th\u1EC3 tham kh\u1EA3o c\u00E1c b\u00E0n ph\u00EDm d\u01B0\u1EDBi \u0111\u00E2y. Gi\u00E1 v\u00E0 t\u1ED3n kho \u0111\u01B0\u1EE3c l\u1EA5y t\u1EEB catalog t\u1EA1i th\u1EDDi \u0111i\u1EC3m tra c\u1EE9u.",
+        "Products": [
+          {
+            "Id": 212,
+            "Sku": "EVAL-09f36e05749243d4b05d4bab195ee033-2",
+            "Name": "Eval09f36e Keyboard 2",
+            "Layout": "75% Eval 09f36e05749243d4b05d4bab195ee033",
+            "Brand": "Eval09f36e",
+            "SwitchType": 1,
+            "Connectivity": [
+              1,
+              2
+            ],
+            "Color": "Black",
+            "IsHotSwappable": true,
+            "Price": 1500000.00,
+            "Stock": 10,
+            "Url": "/products/212"
+          }
+        ],
+        "Sources": [
+          {
+            "Kind": "product",
+            "Id": "212",
+            "Version": "2074",
+            "Url": "/products/212"
+          }
+        ],
+        "DataAsOf": "2026-11-30T12:06:44.4500213+00:00",
+        "TraceId": "eval-09f36e05749243d4b05d4bab195ee033-03",
+        "SearchContext": {
+          "Query": null,
+          "Layout": null,
+          "CategoryId": null,
+          "MinPrice": 1000000,
+          "MaxPrice": 1500000,
+          "SwitchType": null,
+          "Connectivity": 2
+        }
+      },
+      "passed": true,
+      "elapsedMs": 1636
+    }
+  ]
+}

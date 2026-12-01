@@ -1,10 +1,12 @@
 
 using System.ComponentModel.DataAnnotations;
+using System.Globalization;
 using ShopFlow.Api.Exceptions;
 using ShopFlow.Api.Dtos.Products;
 using ShopFlow.Api.Entities;
 using ShopFlow.Api.Repositories;
 using ShopFlow.Api.Products;
+using ShopFlow.Api.Dtos.Chat;
 
 namespace ShopFlow.Api.Services;
 
@@ -324,5 +326,76 @@ public class ProductsService
         return true;
     }
 
+    public async Task<List<ChatProductResult>> SearchForChatAsync(SearchKeyboardsRequest request, CancellationToken cancellationToken)
+    {
+        ChatSearchSession.Validate(request);
+        string? query = request.Query?.Trim();
+
+        if (string.IsNullOrEmpty(query))
+            query = null;
+
+        if (query is { Length: > 100 })
+            throw new ArgumentException("Từ khóa tối đa 100 ký tự.");
+
+        if (request.CategoryId.HasValue && request.CategoryId.Value <= 0)
+            throw new ArgumentException("Mã danh mục phải lớn hơn 0.");
+
+        if (request.MinPrice < 0 || request.MaxPrice < 0)
+            throw new ArgumentException("Giá lọc không được âm.");
+
+        if (request.MinPrice.HasValue &&
+            request.MaxPrice.HasValue &&
+            request.MinPrice.Value > request.MaxPrice.Value)
+        {
+            throw new ArgumentException(
+                "Giá tối thiểu không được lớn hơn giá tối đa.");
+        }
+        if (request.Connectivity.HasValue &&
+            ((int)request.Connectivity.Value < 1 || (int)request.Connectivity.Value > 7))
+        {
+            throw new ArgumentException(
+                "Kết nối phải là tổ hợp Wired, Bluetooth hoặc Wireless2_4G.");
+        }
+        if (request.SwitchType.HasValue &&
+        !Enum.IsDefined(request.SwitchType.Value))
+        {
+            throw new ArgumentException("Loại switch không hợp lệ.");
+        }
+        var dataAsOf = DateTimeOffset.UtcNow;
+        var products = await _productRepository.SearchForChatAsync(request.CategoryId,
+            query,
+            request.MinPrice,
+            request.MaxPrice,
+            request.SwitchType,
+            request.Connectivity,
+            cancellationToken, request.Layout);
+
+
+        return products.Select(product => MapToChatResult(product, dataAsOf)).ToList();
+    }
+
+    public async Task<ChatProductResult?> GetDetailsForChatAsync(int productId, CancellationToken cancellationToken)
+    {
+        if (productId <= 0)
+        {
+            throw new ArgumentException("San pham phai co id lon hon 0");
+        }
+
+        var dataAsOf = DateTimeOffset.UtcNow;
+        var product = await _productRepository.GetByIdAsync(productId, cancellationToken);
+        if (product == null) return null;
+        if (product.IsActive == false) return null;
+        return MapToChatResult(product, dataAsOf);
+    }
+
+    private static ChatProductResult MapToChatResult(Product product, DateTimeOffset dataAsOf)
+    {
+        return new ChatProductResult
+        {
+            Product = MapToPublicResponse(product),
+            Version = product.RowVersion.ToString(CultureInfo.InvariantCulture),
+            DataAsOf = dataAsOf
+        };
+    }
 
 }

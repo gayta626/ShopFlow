@@ -151,6 +151,15 @@ public class AdminProductsController : ControllerBase
         }
     }
 
+    [HttpGet("{productId:int}/images")]
+    public async Task<IActionResult> GetImages(int productId)
+    {
+        var response = await _productImageService.GetAdminByProductIdAsync(productId);
+        if (response == null) return NotFound();
+
+        return Ok(response);
+    }
+
     [HttpDelete("{productId:int}/images/{imageId:int}")]
     public async Task<IActionResult> DeleteAsync(int productId, int imageId, CancellationToken cancellationToken)
     {

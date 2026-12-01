@@ -3,6 +3,7 @@
 using ShopFlow.Api.Dtos.Products;
 using ShopFlow.Api.Entities;
 using ShopFlow.Api.Repositories;
+using SixLabors.ImageSharp;
 
 namespace ShopFlow.Api.Services;
 
@@ -65,20 +66,64 @@ public class ProductImageService
             Id = image.Id,
             ProductId = image.ProductId,
             FileName = image.FileName,
+            Url = $"/images/products/{image.FileName}",
             AltText = image.AltText,
             SortOrder = image.SortOrder
         };
     }
 
-    public async Task<bool> DeleteAsync(int productId , int ImageId ,CancellationToken cancellationToken){
+    public async Task<bool> DeleteAsync(int productId, int ImageId, CancellationToken cancellationToken)
+    {
         cancellationToken.ThrowIfCancellationRequested();
         var image = await _productImageRepository.GetByIdAsync(productId, ImageId);
-        if(image == null) return false;
+        if (image == null) return false;
 
-         _productImageRepository.Remove(image);
+        _productImageRepository.Remove(image);
         await _productImageRepository.SaveChangeAsync();
         await _productImageStorage.DeleteAsync(image.FileName, CancellationToken.None);
 
         return true;
+    }
+
+    public async Task<List<ProductImageResponse>?> GetAdminByProductIdAsync(int productId)
+    {
+        var product = await _productRepository.GetByIdAsync(productId);
+        if (product == null) return null;
+
+        var images = await _productImageRepository.GetByProductIdAsync(productId);
+        return images.Select(image => new ProductImageResponse
+        {
+            Id = image.Id,
+            ProductId = image.ProductId,
+            FileName = image.FileName,
+            Url = $"/images/products/{image.FileName}",
+            AltText = image.AltText,
+            SortOrder = image.SortOrder
+        }).ToList();
+    }
+
+    public async Task<List<ProductImageResponse>?> GetPublicByProductIdAsync(int productId)
+    {
+        var product = await _productRepository.GetByIdAsync(productId);
+        if (product == null || product.IsActive == false)
+        {
+            return null;
+        }
+        var images = await _productImageRepository.GetByProductIdAsync(productId);
+        var listImages = new List<ProductImageResponse>();
+        foreach (var image in images)
+        {
+            var i = new ProductImageResponse
+            {
+                Id = image.Id,
+                ProductId = product.Id,
+                FileName = image.FileName,
+                Url = $"/images/products/{image.FileName}",
+                AltText = image.AltText,
+                SortOrder = image.SortOrder
+            };
+            listImages.Add(i);
+        }
+        return listImages;
     }
 }

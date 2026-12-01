@@ -17,7 +17,7 @@ namespace ShopFlow.Api.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.4")
+                .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -101,6 +101,33 @@ namespace ShopFlow.Api.Migrations
                         .IsUnique();
 
                     b.ToTable("Categories", (string)null);
+                });
+
+            modelBuilder.Entity("ShopFlow.Api.Entities.ChatQuota", b =>
+                {
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("DailyCount")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("MinuteCount")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("MinuteWindowStartedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateOnly>("QuotaDate")
+                        .HasColumnType("date");
+
+                    b.HasKey("UserId");
+
+                    b.ToTable("ChatQuotas", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ChatQuotas_DailyCount", "\"DailyCount\" >= 0");
+
+                            t.HasCheckConstraint("CK_ChatQuotas_MinuteCount", "\"MinuteCount\" >= 0");
+                        });
                 });
 
             modelBuilder.Entity("ShopFlow.Api.Entities.Order", b =>
@@ -412,6 +439,17 @@ namespace ShopFlow.Api.Migrations
                     b.Navigation("Product");
                 });
 
+            modelBuilder.Entity("ShopFlow.Api.Entities.ChatQuota", b =>
+                {
+                    b.HasOne("ShopFlow.Api.Entities.User", "User")
+                        .WithOne("ChatQuota")
+                        .HasForeignKey("ShopFlow.Api.Entities.ChatQuota", "UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("ShopFlow.Api.Entities.Order", b =>
                 {
                     b.HasOne("ShopFlow.Api.Entities.User", "User")
@@ -487,6 +525,8 @@ namespace ShopFlow.Api.Migrations
             modelBuilder.Entity("ShopFlow.Api.Entities.User", b =>
                 {
                     b.Navigation("Cart");
+
+                    b.Navigation("ChatQuota");
                 });
 #pragma warning restore 612, 618
         }

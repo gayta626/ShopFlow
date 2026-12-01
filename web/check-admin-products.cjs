@@ -1,11 +1,12 @@
 async page=>{
-  const base='http://127.0.0.1:4173',errors=[];page.on('pageerror',e=>errors.push(e.message));
+  const base='http://127.0.0.1:4174',errors=[];page.on('pageerror',e=>errors.push(e.message));
   let role='Admin',mode='',writes=0,reads=0;
   let product={id:7,sku:'UI-TEST',name:'Bàn phím thử nghiệm',brand:'ShopFlow',categoryId:1,layout:'75%',color:'Đen',switchType:'Linear',connectivity:['Wired'],isHotSwappable:null,description:'',price:1500000,stock:10,isActive:true,rowVersion:42};
   await page.route('**/api/auth/login',r=>r.fulfill({json:{accessToken:'product-ui-only',expiresAt:new Date(Date.now()+600000).toISOString(),user:{id:1,role,email:'ui@example.invalid',fullName:'Quản trị thử nghiệm'}}}));
   await page.route('**/api/categories',r=>r.fulfill({json:[{id:1,name:'75%'}]}));
   await page.route('**/api/admin/products**',r=>{
     if(r.request().headers().authorization!=='Bearer product-ui-only')throw Error('Missing bearer');
+    if(new URL(r.request().url()).pathname.endsWith('/images'))return r.fulfill({json:[]});
     const method=r.request().method();
     if(method!=='GET'){
       writes++;if(mode==='network')return r.abort('failed');if(mode)return r.fulfill({status:409,json:{code:mode}});

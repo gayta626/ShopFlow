@@ -484,3 +484,8 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+/web/public/background-worker/
+
+# Local browser inspection artifacts (source assets live under web/public).
+/.playwright-cli/
+/web/*.png

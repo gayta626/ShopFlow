@@ -1,5 +1,6 @@
 
 
+using ShopFlow.Api.Dtos.Products;
 using ShopFlow.Api.Entities;
 
 namespace ShopFlow.Api.Repositories;
@@ -12,7 +13,7 @@ public interface IProductRepository
 
     public Task<int> SaveChangAsync();
 
-    public Task<Product?> GetByIdAsync(int id);
+    public Task<Product?> GetByIdAsync(int id, CancellationToken cancellationToken = default);
 
     public Task<int> CountAsync();
 
@@ -30,4 +31,8 @@ public interface IProductRepository
 
     public void SetOriginalRowVersion(Product product, uint rowVersion);
     public Task<bool> HasOrderItemsAsync(int productId);
+
+    public Task<List<Product>> SearchForChatAsync(int? categoryId, string? query, decimal? minPrice, decimal? maxPrice, SwitchType? switchType, Connectivity? connectivity, CancellationToken cancellationToken, string? layout = null);
+
+
 }

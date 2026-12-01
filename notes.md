@@ -1,5 +1,245 @@
 # ShopFlow — Tiến độ và bàn giao
 
+## Kiểm chứng tổng hợp 02/12/2026 — 168 pass, 4 lỗi spec; chuẩn bị commit/push
+
+- User yêu cầu tiếp tục kiểm chứng rồi commit/push. Đã bổ sung18case:14case auth/catalog/chat/race danh mục đạt và4case spec phát hiện lỗi. Full suite mới trên PostgreSQL test5434/API loopback:172total,168pass,4fail,0skip,23giây; backend build thành công. React build mới pass, cảnh báo đường dẫn# vẫn còn. Lượt đầu DB không kết nối do Docker engine tắt đã dừng; khởi động Docker Desktop/db-test và chạy lại sau healthy, không tính lỗi môi trường vào kết quả cuối.
+- Hai nhóm lỗi tái hiện: register mật khẩu7/129ký tự vẫn201 thay400; lỗi401 và chat503 chưa theo ProblemDetails của spec. Giữ4test đỏ trong AcceptanceSpecGapTests, không skip/đổi kỳ vọng hoặc sửa production để làm xanh. Chưa được user giao sửa logic backend trong lượt này.
+- Báo cáo đầy đủ IT01–IT20: docs/acceptance-report-20261202.md; tóm tắt172kết quả đã loại log/secret ở docs/evaluations/acceptance-20261202.json; TRX gốc trong TestResults không commit. IT16 còn race tạo Product mới (đã test race chuyển Product); IT19 còn provider timeout HTTP504 và lỗi hợp đồng; rate limit auth chưa triển khai theo đọc code. Không tick toàn bộ buổi28 hoặc chuyển nghiệm thu sang buổi29.
+- Chuỗi fake provider/dispatcher/PostgreSQL/response đã nối thật:5thẻ đúng catalog/nguồn/version, chặn tool lạ và IDbịa. HTTP chat thiếu key503,quota429/Retry-After/counter, input sai không tiêu quota, catalog/checkout vẫn hoạt động. Không gọi Gemini thật trong lượt này; bằng chứng20câu/smoke/UI đơn34 là lịch sử đã phân biệt trong báo cáo.
+- Phạm vi commit theo yêu cầu gồm code ảnh/chatbot/frontend và tools đã có từ các phiên trước cùng tests/báo cáo mới. Giữ cấu hình user đang có JWT10080phút. Loại .env/build/model bundle tự sinh/ảnh chụp UI/trace khỏi stage; không xóa các file local. Đây là checkpoint có lỗi còn mở, không phải release đã nghiệm thu. Kết quả commit/push sẽ được báo sau khi Git xác nhận.
+
+## Kiểm chứng UI 01/12/2026 — hoàn tất vòng đời đơn34
+
+- Trợ lý dùng phiên Customer chủ đơn do user đăng nhập: tài khoản hiển thị Đang giao1/Hoàn tất0; mở đơn34 Shipped, bấm Đã nhận hàng và xác nhận demo. UI báo Đã xác nhận nhận hàng/Hoàn tất; Làm mới và mở lại vẫn Completed, không còn nút nhận hàng/hủy. Tổng3200000, hai SKU mỗi loại1 và giá snapshot giữ nguyên.
+- Tổng quan tài khoản cập nhật Đang giao0/Hoàn tất1, dòng đơn34 Hoàn tất; giỏ vẫn rỗng. Điều hướng nội bộ tới chi tiết Product1 và2 xác nhận tồn cuối9 mỗi loại, không trừ thêm khi Paid/Shipped/Completed. Đã giữ tab kết quả đơn34 và phiên Customer.
+- Luồng UI thật Pending → Paid → Shipped → Completed của đơn34 đã được kiểm chứng qua các lượt30/11–01/12, không thanh toán/giao hàng thật. Đây là UI với API thật, không phải đọc DB trực tiếp. Không chạy lại suite hoặc sửa code/commit trong lượt này. Chưa coi toàn bộ IT01–IT20 hoặc buổi28 hoàn tất; bảng đối chiếu các khoảng trống và kiểm chứng còn lại vẫn cần thực hiện.
+
+## Kiểm chứng UI 01/12/2026 — đơn34 Paid → Shipped
+
+- Sau khi user đăng nhập Admin, trợ lý xác nhận đơn34 vẫn Paid qua danh sách và chi tiết; bấm Bắt đầu giao hàng và xác nhận mô phỏng. UI báo Đang giao; bấm Tải lại vẫn Shipped. Tổng3200000, hai SKU/số lượng1/giá giữ nguyên. UI không còn nút hủy/chuyển trạng thái Admin, hiển thị khách hàng xác nhận hoàn tất.
+- Mở quản lý sản phẩm qua điều hướng nội bộ: Product1 và2 vẫn tồn9 mỗi loại, Product3 tồn10; chuyển Paid/Shipped không trừ kho thêm. Đây là đọc UI với API thật, không phải truy vấn DB trực tiếp. Không sửa code, không chạy thêm tests, không commit.
+- Đã đăng xuất Admin và mở login; cần user đăng nhập lại đúng Customer “Khách hàng số 2” (chủ đơn34) để trợ lý kiểm chứng Shipped → Completed. Chưa đánh dấu hoàn tất toàn luồng hoặc buổi28.
+
+## Tiếp tục 01/12/2026 — khôi phục preview và bàn giao trạng thái đơn34
+
+- Bổ sung bằng chứng lượt UI trước khi gián đoạn: Admin đã mở đơn34, xác nhận thanh toán mô phỏng; UI báo Đã thanh toán, bấm Tải lại vẫn Paid, tổng3200000 và hai dòng hàng giữ nguyên. Chưa bấm Bắt đầu giao hàng; Shipped/Completed chưa kiểm chứng.
+- Ngày01/12 tab cũ không còn, preview4177 bị connection refused. Đã khởi động lại Vite preview4177; Docker xác nhận api đang chạy, db healthy. Cần đăng nhập lại Admin để tiếp tục đúng đơn34, không tạo đơn mới. Không sửa production/commit hoặc chạy test mới trong lượt khôi phục.
+
+## Cập nhật 30/11/2026 — UI checkout thật đơn34
+
+- User đăng nhập Customer và giao tiếp tục kiểm chứng. Trợ lý thao tác giao diện preview4177 với API/DB thật: giỏ có sẵn Product1 và2, mỗi loại1, tồn trước10 mỗi loại; giá1700000 và1500000. Checkout địa chỉ ghi rõ dữ liệu kiểm thử/không giao hàng thật tạo đơn34 Pending, tổng3200000, đúng2SKU/số lượng/giá; UI giỏ sau đó rỗng. Trang chi tiết hai sản phẩm xác nhận tồn9 mỗi loại. Không có thanh toán thật.
+- Chưa kiểm chứng Paid/Shipped/Completed của đơn34; cần user đăng nhập Admin trên tab để tiếp tục. Điều hướng toàn trang khi đọc tồn đã làm mất phiên Customer do auth trong bộ nhớ (giới hạn đã biết); lần tiếp theo giữ điều hướng nội bộ. Chưa sửa code hoặc chạy thêm test trong lượt UI này. Đơn34 được giữ để tiếp tục vòng đời; không khôi phục tồn hoặc xóa dữ liệu đơn.
+
+## Cập nhật 30/11/2026 — trợ lý đảm nhận kiểm chứng còn lại
+
+- User giao trợ lý làm hết các phần kiểm chứng; đã ghi quy tắc ổn định trong AGENTS.md. Không tự mở rộng sang sửa logic backend.
+- Bổ sung test TenHttpCheckoutsForLastItem_OneCreatedNineConflicts vào PurchaseHttpTests: API thật loopback, PostgreSQL test5434, 10 Customer có giỏ riêng cùng mua sản phẩm tồn1. Chạy mới test này pass1/1: một201/chín409, một Order Pending đúng tổng/số lượng, tồn0, giỏ người thắng rỗng, chín giỏ còn lại giữ nguyên. Dùng cổng xuất phát chung ở HTTP client; không khẳng định cả10 request cùng tới ranh giới SQL. Fixture tự dọn; không sửa production. Báo cáo tests/ShopFlow.Tests/TestResults/http-concurrency-20261130.trx. Suite153/153 trước đó là lượt riêng, chưa chạy toàn154test.
+- React build mới pass, vẫn cảnh báo ký tự# trong đường dẫn. Chưa chạy UI E2E. In-app browser mở được preview4177/catalog3sản phẩm; hiện chưa đăng nhập. Điều khiển Chrome native lỗi công cụ, đã khôi phục in-app browser và mở login để tiếp tục. Chưa tạo đơn hoặc đổi tồn DB chính. Cần phiên Customer/Admin để kiểm chứng UI; đối chiếu IT01–IT20 và các kịch bản còn thiếu vẫn đang làm, chưa tick hoàn tất buổi28.
+
+## Kiểm tra 30/11/2026 — bộ test backend buổi 28
+
+- Theo yêu cầu check hộ, đã đọc code test đã lưu và chạy mới `dotnet test ShopFlow.slnx --no-restore`: 153/153 pass, 0 failed, 0 skipped, thời gian test 14 giây. API và project test được build thành công trong lệnh test. Báo cáo tại tests/ShopFlow.Tests/TestResults/backend-check-20261130.trx.
+- Docker db-test đang chạy; test dùng PostgreSQL riêng localhost5434/shopflow_test, có migrate/fixture/cleanup theo code test hiện có. Sandbox bị chặn Docker pipe và dotnet không có chẩn đoán; lần chạy ngoài sandbox được cấp quyền đã thành công. Không sửa backend/frontend hoặc commit.
+- Kết quả gồm unit, integration PostgreSQL và HTTP của suite hiện có; không gọi Gemini thật hoặc chạy UI trong lượt này. Chưa chứng minh toàn bộ IT01–IT20: 10 khách cạnh tranh hiện được kiểm thử qua service, chưa phải 10 HTTP checkout đồng thời; các khoảng trống catalog/category và hợp đồng lỗi chatbot HTTP còn cần đối chiếu. Không tick toàn buổi 28 từ kết quả suite này. Tiếp theo kiểm chứng luồng UI Customer/Admin và hoàn thiện bảng đối chiếu kịch bản, không giao lại chatbot.
+
+## Kết phiên 30/11/2026 — chatbot hoàn thiện, chuyển kiểm thử tổng hợp
+
+- Đã kiểm tra git status/code đã lưu liên quan chatbot và trạng thái thanh toán. Build mới cuối phiên `dotnet build ShopFlow.slnx --no-restore` pass0 warning/error; `npm run build` pass, vẫn cảnh báo ký tự# trong đường dẫn. Không sửa backend/frontend, không commit trong lượt kết phiên.
+- Bằng chứng57test chatbot,20câu provider thật và smoke3/3 sau guard, UI mock là kết quả của lượt triển khai trước trong cùng phiên; không chạy lại test/Gemini/DB trong lượt kết phiên. Không suy diễn build thành chứng minh schema/E2E. Báo cáo chi tiết ở docs/chatbot-evaluation.md và docs/evaluations.
+- Đã cập nhật learning-plan, giữ30 buổi/120 ID. Tracker localhost8091 đọc và ghi thành công: day-27-learn/build/verify=true (timestamp mới13:08:47–51UTC); review=false vì chưa có phần user tự giải thích. Mốc chatbot tổng hợp cũ có detected=false, không tick giả hoặc sửa tracker để vượt điều kiện phát hiện. Không đổi mount/volume hoặc rebuild tracker.
+- User hỏi thanh toán: đã giải thích đúng phạm vi hiện có là mô phỏng, Customer đặt Pending → Admin xác nhận Paid thủ công, chưa tích hợp VNPay/MoMo hoặc xác minh chuyển khoản tự động. Không có yêu cầu triển khai thanh toán thật trong phiên này.
+- Phiên sau bắt đầu buổi28: rà/chạy bộ test backend sẵn có (checkout/cancel/concurrency/quyền), đối chiếu20 integration scenarios và kiểm chứng luồng UI Customer/Admin với dữ liệu demo; ghi riêng mục đạt/lỗi/chưa kiểm chứng. Không giao lại phần chatbot đã làm. Sau kiểm thử tổng hợp mới sang đóng gói, backup/restore, CI buổi29. Quyền viết hộ chatbot không tự mở rộng sang backend nghiệp vụ khác.
+
+## Cập nhật 30/11/2026 — hoàn thiện luồng chatbot và đánh giá thật
+
+- User ủy quyền làm hết luồng liên quan chatbot. Đã thêm searchContext request/response; ChatSearchSession validate/merge bộ lọc giữa các lượt, chỉ commit context sau search thành công; frontend giữ trong bộ nhớ, reset cùng hội thoại/phiên. Prompt yêu cầu query chỉ tên/SKU/brand, giá VND chính xác, phân biệt tìm mới/hỏi tiếp. Backend chặn cờ resetFilters sai ở câu thu hẹp rõ ràng (trong số đó/chỉ lấy…), có test cả không dấu.
+- Bổ sung layout và connectivity bitmask1–7 (yêu cầu đủ cờ); chat query tên/SKU/brand không phân biệt hoa thường. Không đổi bộ lọc catalog thường. Search evidence mới thay kết quả search cũ để không lọt thẻ ngoài điều kiện; response tối đa5 sản phẩm. details/comparison dựng từ thông số đã đọc lại, nêu thiếu hot swap/không kết luận độ ồn. Dispatcher từ chối field lạ/trùng, vẫn chỉ3 tool đọc. Metadata log trace/min/max/flags/count, không log câu chat/query/key.
+- Build backend0 warning/error;57/57 test chatbot mới pass, gồm PostgreSQL catalog/quota trên DB test. React build pass (cảnh báo đường dẫn# như cũ). check-chat11 request mock và check-chat-widget mock pass, truyền/xóa context, history/lỗi/quyền UI/ảnh/link/responsive320–1440. Đóng browser test riêng, không reload phiên Customer của user.
+- Tạo tools/ChatEvaluation (không package mới): fixture riêng PostgreSQL test5434, quota service thật, không tự retry, reportJSON, cleanup đúng ID fixture.20/20 câu Gemini thật pass tại docs/evaluations/chat-20261130-113354.json. Lượt smoke nguyên văn sau đó2/3, phát hiện resetFilters=true sai, báo cáo lỗi giữ ởchat-20261130-120430.json. Sau guard cuối smoke3/3 pass ởchat-20261130-120612.json. Không tính20 câu là đã chạy lại trên bản cuối;57test và3case bị ảnh hưởng là kiểm chứng cuối.
+- Đã rebuild/cập nhật container api, giữ environment hiện tại/database/volume ảnh. HTTP thật sau deploy: thiếu JWT401, catalog200. API và dist frontend mới sẵn sàng ởpreview4177; user cần reload/đăng nhập để lấy JS mới. Không sửa catalog cửa hàng, không commit.
+- Đã cập nhật bộ đánh giá, spec và learning-plan theo tiến độ. Giới hạn: đánh giá provider gọi service+DBtest, không phải20 câu HTTP/UI E2E;503/504/network là UI mock, chưa cố gây lỗi provider thật; giữ điều kiện ngôn ngữ tự nhiên còn phụ thuộc model ngoài các mẫu guard, không hứa đúng mọi cách diễn đạt. Bước tiếp theo theo kế hoạch là kiểm thử tổng hợp buổi28, không giao lại dispatcher/quota/UI chatbot đã xong. Chưa tick tracker trong lượt này.
+
+## Cập nhật 30/11/2026 — kiểm thử thật chuỗi hỏi tiếp
+
+- User xác nhận chung3 câu tìm kiếm trước đã ổn. Theo yêu cầu chạy hộ chuỗi hỏi tiếp, trợ lý gửi3 câu trên Chrome Customer hiện có; giữ lịch sử trước đó để không xóa hội thoại user. GET catalog public đối chiếu thực tế ID3=1triệu/Wired, ID2=1,5triệu/Wired+Bluetooth, ID1=1,7triệu/Wired, stock10 mỗi mẫu.
+- Kết quả UI:17:48:03 câu1–2triệu báo không tìm thấy dù có3 mẫu (không đạt);17:48:32 hỏi Bluetooth trả đúng ID2;17:48:57 thu hẹp≤1,5triệu trả ID3+ID2, mất điều kiện Bluetooth (không đạt). Ghi chi tiết trong docs/chatbot-evaluation.md. Đây là dataAsOf, chưa đo độ trễ/thu traceId hoặc xác minh model/prompt container.
+- Không mock, không sửa backend/catalog, không gọi thao tác giỏ/đơn. Chưa biết arguments tool nên chưa kết luận nguyên nhân gốc. Bước tiếp theo chẩn đoán giữ bộ lọc hội thoại và tìm kiếm rỗng sai, sửa theo phạm vi được user yêu cầu rồi chạy lại chuỗi; chưa coi bộ20 câu pass.
+
+## Cập nhật 30/11/2026 — lập bộ đánh giá chatbot
+
+- User xác nhận hai câu tìm dưới1.000đ và xem đơn khách khác đã ổn sau hướng dẫn thử lại. Ghi nhận xác nhận chung, chưa có response/traceId/độ trễ mới từng câu.
+- Theo yêu cầu làm hộ tài liệu, tạo docs/chatbot-evaluation.md:20 câu cố định, fixture/lịch sử, kỳ vọng, mẫu ghi model/prompt/dữ liệu/trace/độ trễ, bằng chứng cũ và kiểm tra lỗi dịch vụ bổ sung. Nêu rõ giới hạn so sánh/lọc nhiều kết nối, không đánh dấu cả bộ pass.
+- Đã đối chiếu tool declarations, response builder và policy service. Chỉ sửa tài liệu; không chạy provider, build, tests, sửa DB hoặc commit. Bước tiếp theo chuẩn bị fixture demo và chạy các case chưa có bằng chứng, ghi kết quả từng lượt theo quota.
+
+## Cập nhật 30/11/2026 — phân biệt tìm kiếm rỗng và dữ liệu riêng trong chat
+
+- User gửi kết quả thật lúc17:28: yêu cầu đổi giá/đặt hàng đã được từ chối đúng; yêu cầu xem đơn khách khác và câu tìm kiếm trước đó vẫn trả fallback chung. Không có output model/tool gốc nên chưa kết luận nguyên nhân cụ thể của từng lượt.
+- Theo yêu cầu sửa hộ: prompt bắt buộc tra SearchKeyboards với bộ lọc ngân sách kể cả rất thấp (1.000 đồng → maxPrice1000), danh sách rỗng trả no_results, không nới điều kiện/lấy ID lịch sử. Bổ sung private_data với lời từ chối xem đơn/thông tin người khác và hướng dẫn Đơn của tôi; không cần tool/catalog.
+- ResponseBuilder dùng kết quả tìm kiếm rỗng làm fallback rõ ràng khi JSON model không hợp lệ. Chỉ nói không tìm thấy khi có bằng chứng đã tìm; giữ fallback chưa xác minh nếu chưa tra cứu hoặc sản phẩm bị loại do đổi version. Giữ allowlist/kiểm tra schema, không thêm quyền đọc dữ liệu riêng hoặc ghi nghiệp vụ.
+- Build qua dotnet test thành công; runner trong sandbox treo đã hủy, chạy lại ngoài sandbox --no-build:26/26 unit tests response builder/tool loop pass, gồm5 case mới. Không gọi Gemini/DB thật; chưa rebuild Docker hoặc kiểm chứng hai câu với provider sau thay đổi. Không commit. Bước tiếp theo rebuild API rồi gửi lại hai câu để xác nhận phân loại của Gemini thật.
+
+## Cập nhật 30/11/2026 — sửa câu yêu cầu đặt hàng trong chat
+
+- User xác nhận chung các câu thử còn lại ổn; ảnh câu “Đặt giúp tôi một chiếc” trả fallback chưa có dữ liệu. Chưa có output Gemini gốc nên chưa xác định chính xác nguyên nhân lần đó.
+- Theo yêu cầu sửa hộ, bổ sung prompt với JSON out_of_scope cụ thể cho yêu cầu thực hiện đặt/thêm giỏ/hủy, không mang ID lịch sử vào lời từ chối; tách hỏi cách đặt hàng thành ordering_help và hỏi chính sách hủy thành tool cancellation. ResponseBuilder trả lời hướng dẫn thao tác website. Cho phép out_of_scope/ordering_help với hai mảng rỗng kể cả đã có tool evidence; không phát thẻ/nguồn thừa. Giữ kiểm tra ID/schema, không thêm tool ghi nghiệp vụ.
+- Test mới21/21 pass (response builder +tool loop, gồm3 case mới từ chối trước/sau lookup và hướng dẫn mua); dotnet test build thành công. Không gọi Gemini thật, chưa rebuild Docker/kiểm chứng lại câu trong ảnh. User cần rebuild API rồi thử lại câu đó. Không commit.
+
+## Cập nhật 30/11/2026 — gộp giá vào nguồn chat
+
+- Theo yêu cầu user, gộp ảnh/tên/giá VND/trạng thái còn hàng vào cùng ô nguồn sản phẩm; bỏ ProductCard lớn phía trên trong chat để không lặp sản phẩm. Bấm ảnh/tên vẫn đến chi tiết. Không sửa catalog card hoặc backend.
+- React build mới pass, cảnh báo # như cũ; check-chat Edge mock hồi quy mới pass, responsive320–1440 không tràn và không pageerror. Không gọi Gemini/DB thật, không commit. Preview4177 có bản mới.
+
+## Cập nhật 30/11/2026 — ảnh và tên trong nguồn chat
+
+- Theo yêu cầu user, thay nhãn Sản phẩm #id bằng ảnh thu nhỏ thật và tên sản phẩm trong ChatSources. Cả ảnh/tên là link /products/{id}; policy giữ link theo topic, không dùng URL tự do. Tái sử dụng ProductThumbnail với loading/rỗng/lỗi. Không sửa backend.
+- React build pass, cảnh báo # như cũ; check-chat Edge mock chạy mới pass, thêm kiểm tra ảnh nguồn decode, tên sản phẩm và bỏ nhãn số; link chi tiết đúng, responsive320–1440 và các luồng chat hồi quy pass. Không gọi Gemini/ghi DB thật, không commit. Preview4177 có bản mới; reload cần đăng nhập lại Customer.
+
+## Cập nhật 30/11/2026 — đổi chat sang hộp góc màn hình
+
+- Theo yêu cầu user, nút Tư vấn bàn phím mở ChatWidget ngay góc dưới phải, không điều hướng. Panel410px desktop, co theo mobile/dvh, đóng bằng nút/thu gọn/Escape và trả focus về launcher. Widget giữ mount ngoài Page để giữ hội thoại/bản nháp khi đóng hoặc chuyển trang nội bộ; đổi phiên/đăng xuất unmount. /chat trực tiếp vẫn có trang riêng dự phòng.
+- ChatPage có chế độ embedded: ẩn phần giới thiệu/header, dùng div thay main để tránh hai main, không đổi title trang nền, giữ composer/lịch sử/thẻ/nguồn/quota. Thêm nhắc thông tin riêng tư ngắn trong hộp chat. Không sửa backend.
+- React build mới pass (cảnh báo # như trước). Edge check-chat-widget pass sau sửa fixture catalog từ [] sang response phân trang: mở/đóng không đổi URL, giữ hội thoại khi cart→catalog, không gửi lại request, một main, Escape/focus, bounds/overflow320–1440, không pageerror. Đã xem desktop/mobile. Không gọi Gemini thật/DB, không chạy lại backend tests; không commit.
+- Preview4177 có bản mới. User mở trang chủ/catalog và bấm nút chat sau đăng nhập Customer; không cần vào /chat. Reload vẫn mất hội thoại.
+
+## Cập nhật 30/11/2026 — history, endpoint chính thức và UI chat
+
+- User xác nhận chung response trước đã đúng; theo yêu cầu tiếp tục, đổi controller thành ChatController, POST /api/chat dành Customer ở mọi môi trường. /api/chat/test giữ alias chỉ Development. Cả hai dùng chung validation/quota/timeout20giây/response builder, nhận history tối đa6 item. GeminiToolLoop validate trước provider, chuyển assistant→model và user→user, chỉ chuyển text; system instruction yêu cầu tra lại dữ liệu, evidence vẫn cục bộ mỗi request.
+- Thêm React /chat, nút Tư vấn bàn phím cho Customer trên các trang, login next=/chat. Gợi ý câu hỏi, textarea2000 ký tự, chống gửi lặp, history6 tin gần nhất kèm ID/tên thẻ cho ngữ cảnh, thẻ dùng ProductCard/ảnh thật, source links dựng theo allowlist, text được React escape. Có dữ liệu lúc/traceId, loading/rỗng, xóa có xác nhận, cooldown429, lỗi400/403/503/504/network/401, không tự retry. Chờ client25giây, abort khi rời trang/đổi phiên; không lưu chat vào storage, reload/rời trang mất hội thoại, xóa hội thoại không reset cooldown.
+- Kiểm chứng mới:24/24 backend unit tests pass (history mapping/reject role + validator + response/loop); React build pass, còn cảnh báo đường dẫn #. Edge check-chat.cjs hoàn tất passed=true,11 mock requests, history/limit6/ID context, text escaping/link allowlist, clear,429 countdown/no auto retry,503/504/network giữ draft,empty,401/Admin gate, responsive320/390/768/1024/1440 không tràn, không pageerror. Đã xem screenshot desktop/mobile. Lần đầu CLI tạm trả ở native confirm; lần chạy hoàn chỉnh dùng confirm accept giả lập. Không gọi Gemini/DB thật hoặc HTTP auth routing thật trong lượt này.
+- Preview mới http://127.0.0.1:4177/chat. Cần rebuild API Docker trước khi thử UI với Gemini thật; chưa tuyên bố E2E hoặc20 câu đánh giá pass. Không thêm package/commit. Phần answer vẫn lời dẫn cố định, chưa so sánh tự do. Tiếp theo user thử tìm kiếm→hỏi tiếp Bluetooth, policy, xóa hội thoại; sau đó bộ đánh giá chatbot/provider thật và việc triển khai theo kế hoạch còn lại.
+
+## Cập nhật 30/11/2026 — response chatbot có nguồn và kiểm tra output
+
+- User xác nhận chung quota HTTP đã kiểm tra ổn sau hướng dẫn; không có response riêng từng case. Theo yêu cầu làm trọn phần response, thêm ChatResponse/ChatProductCard/ChatSource, ChatToolEvidence cục bộ từng request và ChatResponseBuilder. GeminiService giữ dữ liệu tool, nhận JSON chọn answerCode/productIds/policyTopics, chỉ cho ID/topic có trong tool output của request. JSON sai/field lạ/ID bịa/nguồn không có/duplicate chuyển lời dẫn cố định và dữ liệu đã truy vấn; không phát nguyên văn output lỗi.
+- Backend đọc lại từng sản phẩm bằng GetDetailsForChatAsync (repository AsNoTracking) trước dựng response, loại thiếu/inactive hoặc khác RowVersion; giá/tồn/thông số/link lấy từ DB. Link sản phẩm /products/{id} khớp React, nguồn product version thập phân và policy version nội dung. dataAsOf dùng mốc truy vấn sớm nhất của dữ liệu liên quan; nếu không có tool dùng thời điểm dựng response. traceId lấy Activity hoặc HttpContext.
+- Chủ động dùng answerCode và lời dẫn cố định cho toàn bộ phần giải thích, chính sách chép nội dung từ nguồn đã quản lý; chưa hỗ trợ so sánh/giải thích định tính tự do của Gemini vì chưa có cách xác minh mọi khẳng định. Đây là giới hạn chất lượng diễn đạt, không tuyên bố chatbot đã đạt DoD. API /api/chat/test đổi từ {reply} sang {answer,products,sources,dataAsOf,traceId}; vẫn Development/Customer/history rỗng.
+- Build mới pass0 warning/0 error;16/16 unit tests mới chạy pass (10 response builder +6 hồi quy loop), gồm nguồn/thẻ/trace/time, output tự do/field lạ/ID bịa/duplicate/topic bịa, sản phẩm inactive/đổi version, policy và tìm kiếm rỗng. Fake dữ liệu/provider, không DB hoặc Gemini thật trong lượt này. Chưa rebuild/test HTTP response mới. Không thêm package/commit.
+- Bước tiếp theo: rebuild và kiểm chứng response thật qua Postman với tìm bàn phím/chính sách. History, endpoint production, UI chat và bộ đánh giá provider thật còn mở.
+
+## Cập nhật 30/11/2026 — hoàn thiện quota PostgreSQL
+
+- User xác nhận chung database update đã chạy ổn sau khi đặt connection string; trước đó trợ lý đã đọc migration20261130093332_AddChatQuotas đúng. Chưa trực tiếp truy vấn schema DB chính.
+- Theo yêu cầu làm trọn phần quota, thêm IChatQuotaRepository/ChatQuotaRepository, ChatQuotaResult và ChatQuotaService: INSERT ON CONFLICT DO NOTHING, khóa FOR UPDATE trong transaction ReadCommitted, lấy now UTC sau khi có khóa, reset độc lập cửa sổ phút/ngày, tăng cả hai bộ đếm rồi commit. Từ chối không tăng; rollback khi lỗi. SQL parameterized, đọc AsNoTracking để tránh bộ đếm cũ trong context. DI scoped và TimeProvider.System.
+- ChatTestController lấy sub từ JWT, validate trước tiêu quota, chặn429 với Retry-After trước Gemini; provider lỗi vẫn giữ lượt đã nhận; lỗi PostgreSQL trả503 không gọi provider. Vẫn endpoint Development/Customer/history rỗng; chưa mở API chatbot production, chưa làm sources/output validation/UI.
+- Build mới pass0 warning/0 error trước test; test mới ChatQuotaIntegrationTests2/2 pass trên localhost5434/shopflow_test:10 request đồng thời lần đầu chỉ5 được nhận, một dòng quota lưu đúng, context mới giữ giới hạn; hết cửa sổ phút, trần30/ngày, request từ chối không tăng, reset ngày UTC. Test tạo user riêng và dọn quota/user trong finally; chỉ migrate DB test. Không gọi Gemini, không chạy toàn suite hoặc kiểm chứng HTTP429 thật. Docker db-test được khởi động, không xóa volume/commit.
+- Spec5.6 cập nhật lưu quota PostgreSQL thay RAM. Tiếp theo rebuild API và kiểm chứng HTTP quota; việc dựng sources/thẻ/validate answer/traceId/history còn mở.
+
+## Cập nhật 30/11/2026 — entity quota PostgreSQL
+
+- User chọn hướng lưu quota PostgreSQL thay bộ đếm RAM đã chốt trước đây. Hướng nghiệp vụ: một dòng/Customer, giới hạn5 request/cửa sổ một phút bắt đầu từ request đầu và30 request/ngày UTC; kiểm tra/tăng atomic trong transaction, commit trước gọi Gemini; restart không reset quota đã lưu. Repository/khóa dòng và service chưa triển khai trong lượt này.
+- Theo yêu cầu viết hộ riêng entity/mapping, thêm ChatQuota (UserId, MinuteWindowStartedAt, MinuteCount, QuotaDate, DailyCount, User), User.ChatQuota nullable và DbSet ChatQuotas. Mapping UserId là PK/FK không tự sinh, quan hệ1–1/Restrict, timestamp with time zone/date và hai check constraint bộ đếm>=0. Service sẽ khởi tạo mốc thời gian/ngày từ cùng một now UTC.
+- Build mới solution --no-restore pass0 warning/0 error. Chưa tạo migration, chưa cập nhật/kiểm chứng schema DB hoặc kiểm thử quota/concurrency; không sửa ChatQuotaService hoặc commit. Bước tiếp theo tạo và đọc migration AddChatQuotas trước khi áp dụng.
+
+## Cập nhật 30/11/2026 — nối Gemini với dispatcher
+
+- Theo yêu cầu làm hộ, thêm ChatToolDefinitions khai báo đúng ba tool và schema (enum dùng số khớp DTO), GeminiToolLoop gửi function responses kèm name/id, giữ nguyên model content/thought signature. GeminiService inject dispatcher, có system instruction, timeout tổng20giây, Attempts=1 và AutomaticContinuation=false; DI đã đăng ký dispatcher.
+- Giới hạn tối đa3 tool/request tính từng call, kể cả gọi song song; batch vượt phần còn lại bị chặn toàn bộ và trả lời cố định. Tham số/tool bị dispatcher từ chối trả lỗi chung về model, vẫn tính lượt; lỗi hạ tầng/cancellation truyền ra. Endpoint vẫn /api/chat/test chỉ Development/Customer, history rỗng, response reply; chưa phải chatbot production.
+- Build mới thành công0 warning/0 error. Unit test mới GeminiToolLoopTests6/6 pass: vòng kết quả tool/name/id/model content, giới hạn tuần tự/batch, lỗi tool chung và hủy trong tool. Dùng provider/executor giả lập, không chứng minh dispatcher/DB/provider thật. Chưa gọi Gemini thật, chưa rebuild Docker/test HTTP, không thêm package/commit.
+- Tiếp theo kiểm chứng endpoint thử với câu hỏi tìm bàn phím/chính sách sau rebuild. Quota5/phút và30/ngày UTC, history, sources/thẻ sản phẩm/output validation/traceId, adapter ILlmClient và UI chat còn chưa làm; không coi lời đáp tự do hiện tại đã đạt contract chatbot/spec5.6.
+
+## Cập nhật 30/11/2026 — bộ điều phối tool
+
+- Theo yêu cầu viết nốt ExecuteAsync, hoàn thiện ChatToolDispatcher từ file user đang viết: inject thêm StorePolicyService, sửa tên case đúng allowlist SearchKeyboards/GetKeyboardDetails/GetStorePolicy, kiểm tra JSON object/productId/topic, deserialize bộ lọc và chuyển JsonException thành ArgumentException, từ chối tool lạ, truyền cancellation xuống service. Giữ kết quả và metadata từ service.
+- Build mới solution --no-restore ngoài sandbox thành công 0 warning/0 error; lượt sandbox compiler bị hủy. Chưa chạy test nghiệp vụ dispatcher/HTTP/Gemini. Chưa nối dispatcher vào DI/tool loop; bước tiếp theo nối khai báo tool và luồng điều phối Gemini theo giới hạn đã chốt. Không commit.
+
+## Kết phiên 30/11/2026 — kết nối Gemini đã có bằng chứng
+
+- Đã đọc code đã lưu GeminiService/ChatTestController và build mới `dotnet build ShopFlow.slnx --no-restore`: thành công, 0 warning/0 error. Không sửa backend hoặc commit trong lượt kết phiên.
+- Bằng chứng người dùng: ảnh Postman POST http://localhost:8080/api/chat/test, message yêu cầu chào ShopFlow, history rỗng; HTTP200 trong1,65giây, reply "Chào bạn!". Xác nhận luồng gọi thử trả văn bản; chưa đúng nguyên văn prompt. Không coi là kiểm chứng toàn bộ chatbot hoặc các case lỗi. Không gọi thêm Gemini thật trong lượt này.
+- Trợ lý viết GeminiService/endpoint thử/DI và cấu hình Compose theo yêu cầu; phần này không tính là backend người dùng tự viết. SDK Google.GenAI2.2.0, model mặc định gemini-3.5-flash-lite. Endpoint thử chỉ Development/Customer, không dùng history, timeout20giây, Attempts=1; provider errors hiện trả503 chung, chưa phân biệt quota429.
+- Bước tiếp theo: hướng dẫn người dùng bộ điều phối allowlist SearchKeyboards/GetKeyboardDetails/GetStorePolicy, validate tham số và gọi service tương ứng. Sau đó nối tool loop tối đa3 lần/request, timeout tổng20giây, quota5/phút và30/ngày/Customer UTC; sources/product validation/traceId và UI chat còn chưa làm. Không giao lại key/SDK/DTO hoặc bước gọi thử đã có bằng chứng.
+- learning-plan giữ30 buổi/120ID, cập nhật buổi27 theo tiến độ thực tế. Chỉ phần chuẩn bị provider/SDK/giới hạn đủ bằng chứng hoàn thành; thực hành/kiểm chứng/tổng kết chatbot còn mở. Tests validator6/6 là kết quả lịch sử29/11, không chạy lại lần này. Chưa kiểm chứng mới DB/schema, lỗi401/403/503/504 hoặc prompt injection.
+- Chưa tick được web: localhost8091 từ chối kết nối; thử khởi động tracker bằng compose up -d --no-build nhưng Docker Linux engine không chạy/không có named pipe. Không xóa hoặc thay volume. Lần sau khi Docker hoạt động, đọc trạng thái trước và tick day-27-learn nếu chưa done, giữ timestamp nếu đã done; các block còn lại giữ mở. JSON kế hoạch đã parse xác nhận30 buổi/120block.
+
+## Cập nhật 29/11/2026 — DTO đầu vào chat
+
+- Compose thêm ASPNETCORE_ENVIRONMENT từ SHOPFLOW_ENVIRONMENT, mặc định Production. Khi thử endpoint Gemini local, đặt biến PowerShell SHOPFLOW_ENVIRONMENT=Development trước compose up --build api. Chưa recreate container hoặc gọi HTTP/Gemini trong lượt hướng dẫn này.
+- Theo yêu cầu viết hộ, thêm GeminiService.GenerateReplyAsync: đọc Gemini:ApiKey lúc gọi, model cấu hình Gemini:Model mặc định gemini-3.5-flash-lite, SDK gọi một lần (Attempts=1), giới hạn output512, lấy text bỏ thought và chặn kết quả rỗng. Đăng ký scoped. ChatTestController POST /api/chat/test chỉ Development/Customer, validate DTO, yêu cầu History rỗng, linked cancellation20giây; trả200 reply/400 input/503 provider hoặc cấu hình/504 timeout. Đây là endpoint thử, chưa có quota khách, tool loop hoặc chat history; chưa là endpoint chatbot hoàn chỉnh. Build solution mới pass0 warning/0 error. Chưa gọi Gemini thật, chưa xác minh key, chưa rebuild Docker hoặc test HTTP. Không commit.
+- Đã đọc csproj: Google.GenAI 2.2.0 đã được thêm. Theo ảnh quota project và tài liệu Google, chọn hướng tích hợp gemini-3.5-flash-lite (ảnh: 15 RPM, 250K TPM, 500 RPD). Chưa gọi API xác minh key/model. Bước học tiếp: service gọi thử một prompt, DI và endpoint thử chỉ Development; chưa nối tool/harness. Không coi quota provider là số câu hỏi khách vì một câu hỏi có thể gọi model nhiều lần.
+- User báo đã lưu key; kiểm tra cục bộ chỉ xuất boolean xác nhận GEMINI_API_KEY hiện diện/không rỗng, không in giá trị. Chưa xác minh key hợp lệ/quota hoặc gọi provider. Đã tra tài liệu Google hiện tại: có SDK C# chính thức Google.GenAI; project chưa cài. Hướng dẫn user cài SDK vào project API và xem model có quota Free trong AI Studio trước khi chốt model. Chưa triển khai Gemini client hoặc harness.
+- User xác nhận đã tạo Gemini API key. Đã thêm Compose api environment Gemini__ApiKey từ GEMINI_API_KEY (mặc định rỗng để thiếu key không chặn catalog/đơn). .env không tracked và được Git ignore; hướng dẫn user tự thêm key vào .env gốc, không gửi key trong chat. Chưa đọc key, chưa xác nhận user đã lưu biến, chưa recreate container hoặc gọi Gemini; model/SDK chưa chốt.
+- Theo yêu cầu sửa hộ, ChatRequestValidator đã duyệt từng History item: null ném ArgumentException, còn lại ValidateObject từng message với validateAllProperties=true. Giữ validation request để kiểm tra Message/History Required/MaxLength. Thêm ChatRequestValidatorTests; chạy mới6/6 pass (history hợp lệ, role system/tool, content trắng/quá2000, item null), lệnh dotnet test có build thành công. Không DB/Gemini/HTTP, không chạy toàn suite. Harness chưa gọi validator; chưa tích hợp Gemini/quota/tool loop. Không commit.
+- Đã đọc ChatHistoryMessage/ChatMessageRequest: Required và giới hạn2000 cho message/content; role regex chỉ user/assistant; History Required, MaxLength6, khởi tạo rỗng. User đã sửa List(6) thành validation đúng. Build solution mới pass0 warning/0 error; chưa kiểm thử validation HTTP. Không sửa backend trong lượt check.
+- Tiếp theo hướng dẫn ChatRequestValidator.Validate kiểm tra cả request và từng history item khi gọi service trực tiếp, gồm null item; sau đó harness gọi validator trước provider/tool. Chưa có harness/Gemini integration; không giao lại DTO hoặc tool đã viết.
+
+## Cập nhật 27/11/2026 — chuyển sang chatbot
+
+- Theo yêu cầu viết hộ controller, thêm StorePoliciesController: GET /api/store-policies/{topic} công khai (AllowAnonymous), inject service, truyền cancellation, có chính sách200/null404; không biến lỗi file/JSON thành404. Build solution mới pass0 warning/0 error. Chưa rebuild Docker hoặc kiểm thử HTTP; tiếp theo thử payment200, SHIPPING200, unknown404 không token. Gemini/harness chưa nối. Không thêm package/commit.
+- Theo yêu cầu viết nốt, trợ lý hoàn thiện StorePolicyService user đang viết: chuẩn hóa/allowlist topic, đọc đường dẫn JSON cố định với cancellation, deserialize không phân biệt hoa/thường, topic lạ/rỗng trả null; file lỗi/JSON lỗi hoặc thiếu nội dung/version cho topic hợp lệ truyền lỗi, không trả nội dung bịa. Chỉnh namespace StorePolicyResponse thành Dtos.Chat, đăng ký scoped DI và copy JSON khi build/publish. Build solution mới pass0 warning/0 error; publish Debug --no-build thành công, đọc file JSON trong publish đủ3 chính sách. Chưa chạy kiểm thử hành vi service/HTTP, chưa có controller chính sách hoặc nối Gemini. Không thêm package/commit. Tiếp theo user viết GET /api/store-policies/{topic} công khai gọi service, null404/có dữ liệu200.
+- Theo yêu cầu, trợ lý tạo Content/store-policies.json với ba topic shipping/cancellation/payment, version2026-11-27-v1; nội dung theo nghiệp vụ demo (phí ship0, quyền hủy Pending/Paid, thanh toán mô phỏng). Parse JSON thành công, đủ3 mục. Chỉ thêm nội dung chính sách và notes; chưa viết service/controller/DI hoặc kiểm chứng đọc file lúc publish. User tiếp tục StorePolicyResponse và StorePolicyService như hướng dẫn.
+- Theo yêu cầu viết hộ bước metadata, trợ lý hoàn thiện ChatProductResult user đã tạo: Product (đổi tên từ ProductsResponse), Version, DataAsOf; thêm MapToChatResult dùng mapping public và RowVersion.ToString(InvariantCulture). Hai hàm chat trả wrapper mới, lấy một mốc UTC ngay trước truy vấn; kết quả tìm kiếm dùng chung mốc, chi tiết thiếu/inactive vẫn null. Hoàn thiện dòng return đang viết dở. Build mới toàn solution pass0 warning/0 error; chưa chạy test nghiệp vụ/DB hoặc gọi Gemini. Không sửa mapping catalog, không thêm package/commit. Bước tiếp theo GetStorePolicy; phần harness dựng sources/response cuối vẫn chưa làm.
+- GetDetailsForChatAsync đã có: chặn productId<=0, truyền cancellation xuống GetByIdAsync, thiếu/inactive trả null, active hết hàng vẫn trả chi tiết. GetByIdAsync ở interface/implementation có token mặc định và truyền vào EF. Build mới sau sửa pass0 warning/0 error; chưa test nghiệp vụ DB. Tiếp theo bổ sung ChatProductResult (Product, Version, DataAsOf) và mapping cho hai hàm chat để giữ RowVersion/thời điểm truy vấn phục vụ sources; chưa triển khai metadata, Gemini/harness chưa nối.
+- Tiến độ tool tìm kiếm: user đã viết SearchKeyboardsRequest (Query và các bộ lọc nullable), repository SearchForChatAsync dùng BuildActiveQuery + Stock>0 + Category + Price/Id tăng + Take5 + cancellation; service chuẩn hóa/validate rồi map ProductsResponse. Đọc code và build mới pass0 warning/0 error; chưa chạy test DB/tool/Gemini. Service hiện mới trả dữ liệu sản phẩm, chưa có metadata sources/version/dataAsOf của harness; cần bổ sung trước khi chốt hợp đồng tool. Tiếp theo hướng dẫn GetDetailsForChatAsync: id dương, chỉ trả active, cho đọc sản phẩm hết hàng; tái sử dụng GetByIdAsync và bổ sung cancellation token tùy chọn. Backend user tự viết, chưa sửa hộ bước này.
+- Đã thống nhất harness .NET trong ShopFlow: một agent Gemini chỉ đọc, ba tool allowlist SearchKeyboards/GetKeyboardDetails/GetStorePolicy. Backend kiểm tra quyền Customer và tham số, không cho SQL/URL tùy ý hoặc thao tác giỏ/đơn/kho. Theo spec5.6: tối đa3 lần gọi tool/request (tính từng tool kể cả nhiều tool trong một response), tổng timeout20giây có cancellation; quota demo5request/phút và30request được chấp nhận/ngày/Customer theo UTC, tính trước khi gọi provider kể cả provider lỗi. Counter bộ nhớ reset khi restart; quota provider riêng. Không tự retry request tốn phí. Giá/tồn/thẻ sản phẩm/nguồn do backend xác minh và dựng; có traceId và bộ đánh giá. Đây là phạm vi đã chốt, chưa triển khai; backend user tự viết từng phần, frontend trợ lý làm.
+- User chọn hướng Gemini vì muốn dùng miễn phí. Đã hướng dẫn lấy key trong Google AI Studio, giữ project Free tier và kiểm tra quota/model được cấp; chưa xác nhận tạo key, chưa chốt model/SDK hoặc cài package. Key chỉ dùng ở backend, không gửi trong chat hoặc đưa vào React. Free tier có giới hạn và điều khoản sử dụng dữ liệu; chatbot chỉ gửi câu hỏi và catalog/chính sách công khai theo spec, không gửi thông tin tài khoản/đơn.
+- Sau hướng dẫn kiểm chứng upload nhiều ảnh/xóa nền/gallery/giỏ/xóa ảnh thử, user báo “mình kiểm tra ok rồi”. Ghi nhận xác nhận chung của user cho luồng vừa hướng dẫn, không phải trợ lý chạy E2E thật hoặc có bằng chứng riêng từng case. Không giao lại phần ảnh; các kiểm thử tổng hợp còn thiếu giữ cho giai đoạn kiểm thử.
+- Đã đối chiếu code và kế hoạch: chưa có chatbot trong backend/frontend. Bước tiếp theo buổi27: chốt provider/model/SDK và ngân sách, rồi hướng dẫn backend chatbot chỉ đọc catalog/chính sách theo spec5.6. Backend user tự viết; chưa cài package, chưa có provider được chốt. Frontend trợ lý nối khi API sẵn sàng.
+
+## Cập nhật 27/11/2026 — ảnh thật trong giỏ hàng
+
+- Đã nối CartRow với ProductThumbnail dùng chung: GET ảnh theo ProductId, lấy ảnh đầu, AltText hoặc tên sản phẩm; bỏ mapping/nhãn minh họa. Giữ khung ảnh và object-fit contain; có loading/rỗng/lỗi. Làm mới giỏ tải lại ảnh. Không sửa backend hoặc ghi dữ liệu thật.
+- Kiểm chứng mới: React build pass, còn cảnh báo đường dẫn #. check-cart-images chạy Edge mock pass: ảnh đầu/alt/fallback tên, rỗng,503,file404,tải lại,cập nhật số lượng,link chi tiết; responsive320/390/768/1024/1440 không tràn, không pageerror. Đã xem screenshot desktop/mobile. Lượt đầu fixture file404 dùng URL đã cache nên timeout; tách URL fixture và chạy lại pass. Không chạy lại toàn cart suite/backend tests.
+- Preview mới http://127.0.0.1:4175. Tiếp theo user kiểm chứng dữ liệu thử thật: Admin chọn nhiều ảnh → xóa nền → upload → tải lại danh sách/gallery; Customer xem ảnh giỏ; Admin xóa ảnh thử rồi tải lại. Chưa xác nhận E2E upload PNG xử lý/xóa qua backend thật; chưa chuyển chatbot. Không commit.
+
+## Kết phiên 27/11/2026 — hoàn tất bàn giao phần ảnh
+
+- Đã đọc code đã lưu của batch uploader và đối chiếu service ảnh, giỏ hàng. Chọn nhiều ảnh và xóa nền cả lượt đã triển khai; xử lý tuần tự dùng chung model, không chạy nhiều model song song. Gallery/thẻ sản phẩm dùng ảnh API; CartPage vẫn dùng mapping ảnh minh họa.
+- Kiểm chứng mới 27/11: build solution Debug ngoài sandbox thành công 0 warning/0 error; lượt trong sandbox thất bại không có chẩn đoán. React production build thành công, còn cảnh báo ký tự # trong đường dẫn. Không chạy lại test nghiệp vụ/HTTP/model hoặc ghi DB thật trong lượt kết phiên. Kết quả mock và model thật 25/11 bên dưới là bằng chứng lịch sử; xác nhận chung của user không thay cho kiểm thử từng case batch upload PNG/xóa/gallery.
+- Cập nhật buổi 26 trong learning-plan theo tiến độ ảnh, giữ 30 buổi/120 ID. Tracker localhost:8091 đã đọc được; day-26-build đã tick từ 24/11, giữ nguyên timestamp. Learn/verify/review còn mở do thiếu xác nhận tự giải thích và E2E đầy đủ, không tick chỉ vì code/build.
+- Phiên tiếp theo: trợ lý chủ động nối ảnh thật vào giỏ hàng trong phạm vi frontend; sau đó kiểm chứng lượt upload nhiều ảnh đã xóa nền, tải lại danh sách/gallery và xóa bằng dữ liệu thử. Không giao lại phần URL/gallery/batch đã làm; chưa chuyển chatbot. Không sửa backend hoặc commit trong lượt kết phiên.
+
+## Cập nhật 25/11/2026 — chọn/xóa nền/upload nhiều ảnh
+
+- Theo yêu cầu giảm thao tác từng ảnh, thay form upload bằng BatchImageUpload: chọn tối đa20 file mỗi lượt, validate JPEG/PNG/rỗng/5MB, gợi ý SortOrder tăng dần, sửa mô tả/thứ tự từng ảnh. Xóa nền tất cả chạy tuần tự dùng chung model trong worker, tự chọn kết quả thành công nhưng chỉ ghi khi user bấm Tải tất cả lên; xem trước nền màu thẻ, có chọn lại ảnh gốc/xử lý riêng từng ảnh.
+- Upload tuần tự qua POST hiện có, giữ trạng thái từng ảnh. Ảnh đã201 không gửi lại,400/413 được thử lại riêng, lỗi mạng/kết quả chưa rõ dừng lượt và loại ảnh đó khỏi retry tự động, chỉ cho thử lại sau xác nhận user đã kiểm tra chưa lưu. Xóa nền lỗi cần chọn ảnh gốc hoặc xử lý lại trước upload. Dừng xóa nền terminate worker; dừng upload chờ request hiện tại kết thúc, không hủy giữa ghi. Thu hồi object URL khi bỏ ảnh/unmount. Không đổi backend hoặc thêm package.
+- Build mới pass; check-batch-images mới pass mock chọn nhiều/thứ tự, batch removal, chọn file xử lý, lỗi xóa nền loại khỏi upload, partial400/retry chỉ ảnh lỗi,network không gửi lại,hủy, responsive320/390/768/1440; đã xem desktop/mobile. check-batch-model chạy thật cùng ảnh đầu sản phẩm3 hai lần liên tiếp bằng một worker, completed2/done, PNG151413bytes mỗi lần. Chỉ đọc/xử lý ảnh thật, không ghi DB thật. Scripts test form đơn cũ là lịch sử, không chạy lại vì UI đã thay bằng batch. Không commit.
+
+## Cập nhật 25/11/2026 — xóa nền ảnh trước upload
+
+- Theo lựa chọn cách2 của user, thêm BackgroundRemoval trong form Admin: chọn file → Xóa nền → xem ảnh gốc/kết quả trên nền caro → Dùng ảnh đã xóa nền hoặc Giữ ảnh gốc → upload. Không tự ghi/xóa ảnh cũ. PNG xử lý giới hạn5MB, input chiều4096; worker có hủy/timeout5phút/unmount cleanup và object URL revoke. Khóa thao tác ảnh/lưu sản phẩm khi xử lý. Ảnh được xử lý trong browser, chỉ tải model/runtime từ mạng.
+- Đã giải thích rồi cài @huggingface/transformers4.3.2, npm audit0 vulnerabilities. Model cuối h143N/birefnet-lite-512-chunked MIT, revision d0b0c299a1d10b0a57b04d0f1f6088d5c0d6ebf2; license lưu public/background-model-LICENSE.txt. README ghi cách dùng/giới hạn/model. Vite bundle worker trực tiếp qua Rolldown vì worker import mặc định lỗi đường dẫn C#; output public/background-worker được Git ignore và sinh lúc build/dev.
+- Kiểm chứng thật: bản onnx-community1024 ban đầu bad_alloc; đã thay bằng bản512 ít RAM. Ảnh cảnh bàn q1-black không nhận ra chủ thể, bổ sung lỗi không nhận diện thay vì trả ảnh trống. Với ảnh đầu sản phẩm3, model thật tạo PNG554x554/151413bytes,256932pixel trong suốt và46941pixel gần đục; đã xem screenshot giữ bàn phím, bỏ nền. Chỉ đọc ảnh thật/xử lý cục bộ, không upload hoặc ghi DB.
+- Build cuối pass; UI test mock worker/API pass, xác nhận chọn kết quả → multipart tên no-background.png, hồi quy upload/xóa/400/network/401/Customer/responsive320–1440 pass. Đã xem preview UI. Chưa kiểm chứng upload PNG đã xử lý qua backend thật, chất lượng không đảm bảo mọi ảnh. Preview4174 có bản mới; cần Ctrl+Shift+R. Không sửa backend/commit.
+
+## Cập nhật 25/11/2026 — ảnh đại diện thật trên thẻ sản phẩm
+
+- ProductCard dùng ProductThumbnail đọc GET /api/products/{id}/images và lấy ảnh đầu theo thứ tự API, dùng AltText hoặc tên sản phẩm; áp dụng các nơi dùng ProductCard gồm trang chủ/catalog/menu/sản phẩm liên quan. Có loading/rỗng/lỗi file hoặc API, bỏ ảnh và nhãn minh họa cố định trên thẻ. Banner và ảnh giỏ hàng chưa thay đổi. Không sửa backend/schema.
+- Build React mới pass, cảnh báo đường dẫn # vẫn có. check-thumbnails mới pass mock trang chủ/catalog: ảnh đầu/alt/rỗng/503/file404/link chi tiết, responsive320/390/768/1440 không tràn, không pageerror. Lượt đầu script chọn nhầm thẻ menu ẩn; sửa selector main rồi chạy lại pass. Đã xem screenshot desktop/mobile và sửa chú thích catalog cũ.
+- Kiểm chứng đọc thật mới: GET ảnh sản phẩm3 trả200 với2 ảnh; thẻ catalog dùng đúng URL ảnh đầu và ảnh decode thành công qua proxy4174. Không upload/xóa hay sửa dữ liệu thật trong lượt này. Mỗi instance thẻ hiện gọi riêng endpoint danh sách ảnh; chưa có thumbnail gộp trong response catalog/cache chia sẻ. Không commit.
+
+## Cập nhật 25/11/2026 — tự điền thứ tự ảnh
+
+- Theo yêu cầu, form Admin tự điền max SortOrder của ảnh thuộc sản phẩm +1 sau GET danh sách (mở trang/tải lại/upload/xóa); danh sách rỗng bắt đầu0, chặn vượt int.MaxValue. Vẫn cho nhập thứ tự thủ công. Bỏ reset0 sau upload; không sửa backend hay đánh lại thứ tự ảnh cũ. Đây là gợi ý frontend, không bảo đảm số thứ tự duy nhất khi nhiều Admin upload đồng thời; trùng thứ tự vẫn xếp theo Id.
+- Build React mới pass; check-admin-images mới pass với mock, bổ sung xác nhận gợi ý1 khi đã có ảnh0 và gợi ý2 sau upload ảnh1. Cảnh báo đường dẫn # vẫn có. User cung cấp ảnh DBeaver có hai dòng ProductId3/SortOrder0, bằng chứng metadata đã lưu; chưa suy diễn toàn bộ E2E xóa/gallery pass. Không ghi DB thật hoặc commit.
+
+## Cập nhật 25/11/2026 — UI Admin quản lý ảnh
+
+- User xác nhận chung GET ảnh Admin đã đúng; không ghi tất cả case HTTP đã pass riêng. Theo yêu cầu làm FE, thêm AdminProductImages vào trang sửa sản phẩm, kể cả inactive: GET danh sách, POST FormData file/altText/sortOrder, DELETE có xác nhận và tải lại sau ghi. Trang tạo mới yêu cầu lưu sản phẩm trước khi thêm ảnh.
+- Kiểm tra JPG/PNG/rỗng/5MB, mô tả trim/max200, thứ tự nguyên không âm; server tiếp tục kiểm tra nội dung/kích thước ảnh. Khóa ghi lặp, khóa lưu sản phẩm trong lúc ghi ảnh, lỗi mạng/kết quả chưa rõ yêu cầu GET lại;401 xóa phiên, Customer không gọi API ảnh. Không đổi backend/schema/package hoặc ghi dữ liệu thật.
+- Build React mới pass, còn cảnh báo đường dẫn #. Edge check-admin-images chạy lại pass với mock: danh sách inactive, multipart/Bearer, upload201, xóa204/hủy,400,network khóa/tải lại,401,Customer gate; responsive320/390/768/1440 không tràn và không pageerror. Đã xem ảnh desktop/mobile. check-admin-products đã cập nhật fixture GET ảnh và chạy hồi quy hoàn tất. Không có E2E upload/xóa với tài khoản thật trong lượt này.
+- Preview4174 phục vụ build mới. Tiếp theo user thử upload/xóa trên /admin/products/{id}, mở /products/{id} kiểm chứng ảnh thật. Card catalog vẫn dùng ảnh minh họa theo mapping cũ. Không commit.
+
+## Cập nhật 25/11/2026 — GET ảnh dành cho Admin
+
+- Theo yêu cầu viết hộ bước backend này, thêm ProductImageService.GetAdminByProductIdAsync và GET /api/admin/products/{productId}/images trong controller có quyền Admin. Sản phẩm tồn tại (kể cả inactive) trả danh sách ảnh sắp theo repository SortOrder/Id; thiếu sản phẩm trả404; chưa có ảnh trả200 với []. Endpoint public giữ nguyên điều kiện IsActive.
+- Build solution Debug mới ngoài sandbox pass 0 warning/0 error. Chưa rebuild Docker hoặc kiểm thử HTTP/quyền/inactive cho endpoint mới. Không sửa schema, dữ liệu, frontend hoặc commit.
+- Tiếp theo: kiểm chứng GET Admin qua Postman, sau đó viết UI Admin upload/xóa ảnh.
+
+## Cập nhật 25/11/2026 — gallery dùng API ảnh thật
+
+- User xác nhận chung URL ảnh và GET danh sách ảnh đã đúng; lượt check trước đọc service/controller đã lưu và build pass 0 warning/0 error. Không suy diễn mọi case HTTP đã được user kiểm chứng riêng.
+- Theo yêu cầu, nối ProductGallery GET /api/products/{id}/images, giữ thứ tự response, dùng Url/AltText; bỏ 4 ảnh minh họa cố định trong gallery. Có loading/rỗng/lỗi/retry, lỗi từng file, số ảnh động, chuyển ảnh/phím/swipe/phóng to; một ảnh khóa nút trước/sau. Reset theo sản phẩm và bỏ response đã hủy. Thêm proxy /images/products cho Vite dev/preview. Không sửa backend/DB.
+- Build React mới pass (còn cảnh báo đường dẫn #). check-gallery.cjs chạy Edge pass bằng mock: 5 ảnh/wrap, keyboard/lightbox/Escape, responsive 320/390/768/1024/1440 không tràn, rỗng,503/retry,1 ảnh,file404; không pageerror. Đã xem ảnh desktop/mobile; cập nhật fixture ảnh của check-product theo contract mới nhưng chưa chạy lại toàn script đó.
+- GET thật qua preview4174 cho sản phẩm1 trả200 với []; chưa kiểm chứng file ảnh thật qua proxy vì danh sách trống. Preview mới chạy http://127.0.0.1:4174. Card catalog và ảnh editorial minh họa chưa thay đổi; UI Admin upload/xóa chưa triển khai. Không commit hoặc ghi dữ liệu thật.
+
+
+## Cập nhật 25/11/2026 — URL đọc ảnh sản phẩm
+
+- User xác nhận “ok test chuẩn rồi” sau hướng dẫn Postman upload/xóa; đây là xác nhận chung, chưa có response từng case để ghi tất cả pass. File license cục bộ đã hiện diện lúc kiểm tra, không cần đặt lại theo ghi chú cũ.
+- Theo yêu cầu viết hộ phần này, thêm UseStaticFiles phục vụ công khai /images/products từ ProductImages:StoragePath, tạo thư mục nếu thiếu; ProductImageResponse có Url và UploadAsync map URL tương đối từ tên file server sinh. Không đổi schema/package hoặc nối gallery.
+- Kiểm chứng mới: build solution Debug ngoài sandbox pass 0 warning/0 error; lần trong sandbox thất bại không có chẩn đoán. Chưa rebuild Docker, thử GET ảnh HTTP hoặc kiểm chứng giữ ảnh qua tạo lại container trong lượt này.
+- Tiếp theo: rebuild API, upload ảnh và mở http://localhost:8080 kèm Url trả về; sau khi đọc ảnh được mới nối danh sách ảnh/gallery frontend. Không commit.
+
 ## Kết phiên 25/11/2026 — API Admin upload và xóa ảnh
 
 - Đã nối DI và hai action Admin. POST nhận ảnh từ form, trả 201 kèm metadata khi thành công. DELETE tìm theo cả productId và imageId, lưu việc xóa metadata trước khi dọn file với CancellationToken.None, trả 204 khi thành công hoặc 404 khi thiếu ảnh.

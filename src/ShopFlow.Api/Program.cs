@@ -8,6 +8,8 @@ using ShopFlow.Api.Entities;
 using ShopFlow.Api.Repositories;
 using ShopFlow.Api.Services;
 using System.Text.Json.Serialization;
+using Microsoft.Extensions.FileProviders;
+using System.ComponentModel;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -65,6 +67,12 @@ builder.Services.AddScoped<OrderService>();
 builder.Services.AddScoped<IProductImageRepository, ProductImageRepository>();
 builder.Services.AddScoped<IProductImageStorage, LocalProductImageStorage>();
 builder.Services.AddScoped<ProductImageService>();
+builder.Services.AddScoped<StorePolicyService>();
+builder.Services.AddScoped<GeminiService>();
+builder.Services.AddScoped<ChatToolDispatcher>();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddScoped<IChatQuotaRepository, ChatQuotaRepository>();
+builder.Services.AddScoped<ChatQuotaService>();
 var app = builder.Build();
 
 if (args.Contains("--seed"))
@@ -85,6 +93,20 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+var configuredImagePath = app.Configuration["ProductImages:StoragePath"];
+if (string.IsNullOrWhiteSpace(configuredImagePath))
+    throw new InvalidOperationException("Chưa cấu hình thư mục lưu ảnh.");
+
+var imageStoragePath = Path.GetFullPath(configuredImagePath, app.Environment.ContentRootPath);
+Directory.CreateDirectory(imageStoragePath);
+var imageFileProvider = new PhysicalFileProvider(imageStoragePath);
+app.Lifetime.ApplicationStopped.Register(imageFileProvider.Dispose);
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = imageFileProvider,
+    RequestPath = "/images/products"
+});
 
 app.UseAuthentication(); // Kiểm tra token và đưa danh tính vào User trước khi kiểm tra quyền.
 app.UseAuthorization(); // Kiểm tra User có đáp ứng yêu cầu truy cập endpoint hay không.

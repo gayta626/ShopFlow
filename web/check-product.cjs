@@ -4,6 +4,8 @@ async page => {
   const list=await (await page.request.get(base+'/api/products?size=3')).json();
   const product=await (await page.request.get(base+'/api/products/'+list.items[0].id)).json();
   const url=base+'/products/'+product.id;
+  await page.route('**/api/products/*/images', route => route.fulfill({json:['Góc bàn','Toàn cảnh','Chi tiết phím','Góc nghiêng'].map((altText,index)=>({id:index+1,altText,url:'/images/products/'+String(index+1).padStart(32,'0')+'.jpg'}))}));
+  await page.route('**/images/products/*.jpg', route => route.fulfill({path:'web/public/assets/q1-black.jpg',contentType:'image/jpeg'}));
   await page.goto(base+'/catalog');
   await page.locator(`.catalog-grid a[href="/products/${product.id}"]`).click();
   await page.waitForURL(url);

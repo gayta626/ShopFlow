@@ -24,9 +24,11 @@
 - Mỗi khi thêm package, giải thích công dụng và lý do cần trước khi cài; kiểm tra dependency hiện có.
 - Khi người dùng nói “check”, đọc file đã lưu và build, không tự sửa hộ. Nhắc ngắn nếu editor chưa lưu để tránh xung đột với bản trên đĩa.
 - Chỉ yêu cầu tài liệu thì chỉ sửa tài liệu. Không tự commit. Frontend React do trợ lý viết khi đến giai đoạn giao diện.
+- Từ 25/11/2026: khi tiến độ đến phần giao diện, trợ lý chủ động triển khai và kiểm tra frontend trong phạm vi đã thống nhất, không chờ người dùng nhắc hoặc xác nhận thêm. Không chỉ thông báo bước frontend rồi dừng; quy tắc backend người dùng tự viết vẫn giữ nguyên.
 
 ## Kiểm chứng và bàn giao
 
+- Từ 30/11/2026: người dùng giao trợ lý thực hiện các phần kiểm chứng còn lại, gồm chạy/bổ sung test và kiểm tra UI; không giao lại thao tác kiểm thử cho người dùng trừ bước bắt buộc như đăng nhập. Quyền này không tự mở rộng sang sửa logic backend.
 - Phân biệt đọc code, build thành công, kiểm thử nghiệp vụ, schema database và xác nhận của người dùng qua Postman/ảnh. Build không chứng minh logic đúng hoặc database đã cập nhật.
 - Không coi kết quả test lịch sử là lần chạy mới; không suy diễn “được rồi” thành tất cả case pass. Ghi rõ phần chưa kiểm chứng.
 - Không sửa logic production chỉ để vượt test. Không mở rộng kiểm thử ngoài phạm vi đã chốt để trì hoãn bước học tiếp theo.

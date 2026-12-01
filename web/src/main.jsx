@@ -14,8 +14,12 @@ import CartPage from './pages/CartPage';
 import { navigate } from './lib/navigation';
 import './styles.css';
 import './home.css';
+import ChatPage from './pages/ChatPage';
+import { useSession } from './lib/auth';
+import ChatWidget from './components/ChatWidget';
 
 function App() {
+  const session = useSession();
   const [route, setRoute] = useState(() => location.pathname + location.search);
   useEffect(() => {
     const changed = () => setRoute(location.pathname + location.search);
@@ -32,7 +36,7 @@ function App() {
   useEffect(() => { document.querySelector('main')?.focus({preventScroll:true}); }, [route]);
   const pathname = route.split('?')[0].replace(/\/$/, '');
   const Page = pathname === '/admin/categories' ? AdminCategoriesPage : /^\/admin\/products(?:\/[^/]+)?$/.test(pathname) ? AdminProductsPage : /^\/admin\/orders(?:\/[^/]+)?$/.test(pathname) ? AdminOrdersPage : /^\/orders\/[^/]+$/.test(pathname) ? OrderPage : pathname === '/checkout' ? CheckoutPage : pathname === '/cart' ? CartPage : ['/login','/register','/account','/welcome'].includes(pathname) ? AuthPage : /^\/products\/[^/]+$/.test(pathname) ? ProductPage : pathname === '/catalog' ? CatalogPage : pathname === '' ? HomePage : NotFoundPage;
-  return <Page key={route} />;
+  return <>{pathname === '/chat' ? <ChatPage key={route} /> : <Page key={route} />}{session?.user.role === 'Customer' && pathname !== '/chat' && <ChatWidget key={session.accessToken} />}</>;
 }
 createRoot(document.getElementById('root')).render(<React.StrictMode><App /></React.StrictMode>);
 

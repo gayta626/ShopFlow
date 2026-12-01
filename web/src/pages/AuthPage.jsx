@@ -12,7 +12,7 @@ export default function AuthPage() {
   const mode = location.pathname.replace(/\/$/, '');
   const register = mode === '/register', account = mode === '/account', welcome = mode === '/welcome';
   const requestedNext = new URLSearchParams(location.search).get('next') || '';
-  const next = /^\/(cart|checkout|account|admin\/categories|admin\/orders(?:\/[1-9]\d*)?|admin\/products(?:\/(?:new|[1-9]\d*))?|orders\/[1-9]\d*|products\/[1-9]\d*)$/.test(requestedNext) ? requestedNext : account ? '/account' : '/welcome';
+  const next = /^\/(chat|cart|checkout|account|admin\/categories|admin\/orders(?:\/[1-9]\d*)?|admin\/products(?:\/(?:new|[1-9]\d*))?|orders\/[1-9]\d*|products\/[1-9]\d*)$/.test(requestedNext) ? requestedNext : account ? '/account' : '/welcome';
   const [busy,setBusy] = useState(false), [error,setError] = useState(''), [visible,setVisible] = useState(false);
   const [verified,setVerified] = useState(false), [retry,setRetry] = useState(0);
   const request = useRef(null), lock = useRef(false), alert = useRef(null);
