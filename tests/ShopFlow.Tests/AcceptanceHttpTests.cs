@@ -37,7 +37,7 @@ public class AcceptanceHttpTests(PurchaseApiHost host) : IClassFixture<PurchaseA
             Assert.Equal(HttpStatusCode.OK, read.StatusCode);
             using var duplicate = await host.Send(HttpMethod.Post, "/api/admin/products", admin, Body());
             Assert.Equal(HttpStatusCode.Conflict, duplicate.StatusCode);
-            Assert.Equal("SKU_EXISTS", (await duplicate.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString());
+            await ProblemContract.AssertAsync(duplicate, 409, "SKU_EXISTS", "/api/admin/products");
             request.Sku = sku + "-BAD";
             request.CategoryId = int.MaxValue;
             using var foreignKey = await host.Send(HttpMethod.Post, "/api/admin/products", admin, Body());
@@ -96,6 +96,7 @@ public class AcceptanceHttpTests(PurchaseApiHost host) : IClassFixture<PurchaseA
                 new { email = email.ToUpperInvariant(), password, fullName = "Duplicate fixture" });
             Assert.Equal(HttpStatusCode.Conflict, duplicate.StatusCode);
             using var login = await host.Send(HttpMethod.Post, "/api/auth/login", body: new { email, password });
+            await ProblemContract.AssertAsync(duplicate, 409, "EMAIL_EXISTS", "/api/auth/register");
             Assert.Equal(HttpStatusCode.OK, login.StatusCode);
             var token = (await login.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("accessToken").GetString();
             using var forbidden = await host.Send(HttpMethod.Get, "/api/admin/products", token);
@@ -138,7 +139,7 @@ public class AcceptanceHttpTests(PurchaseApiHost host) : IClassFixture<PurchaseA
             Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
             using var blocked = await host.Send(HttpMethod.Put, $"/api/admin/categories/{originalId}", admin, new { name = originalName + " renamed" });
             Assert.Equal(HttpStatusCode.Conflict, blocked.StatusCode);
-            Assert.Equal("CATEGORY_RENAME_CONFIRMATION_REQUIRED", (await blocked.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString());
+            await ProblemContract.AssertAsync(blocked, 409, "CATEGORY_RENAME_CONFIRMATION_REQUIRED", $"/api/admin/categories/{originalId}");
             await using (var db = data.Open())
                 Assert.Equal(originalName, (await db.Categories.SingleAsync(c => c.Id == originalId)).Name);
             using var confirmed = await host.Send(HttpMethod.Put, $"/api/admin/categories/{originalId}", admin,
@@ -192,11 +193,13 @@ public class AcceptanceHttpTests(PurchaseApiHost host) : IClassFixture<PurchaseA
             {
                 using var unavailable = await host.Send(HttpMethod.Post, "/api/chat", token, new { message = "hello" });
                 Assert.Equal(HttpStatusCode.ServiceUnavailable, unavailable.StatusCode);
+                await ProblemContract.AssertAsync(unavailable, 503, "AI_UNAVAILABLE", "/api/chat");
             }
             using var limited = await host.Send(HttpMethod.Post, "/api/chat", token, new { message = "hello" });
             Assert.Equal(429, (int)limited.StatusCode);
             Assert.True(int.Parse(limited.Headers.GetValues("Retry-After").Single()) > 0);
-            Assert.Equal("CHAT_QUOTA_EXCEEDED", (await limited.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString());
+            var problem = await ProblemContract.AssertAsync(limited, 429, "CHAT_QUOTA_EXCEEDED", "/api/chat");
+            Assert.Equal(int.Parse(limited.Headers.GetValues("Retry-After").Single()), problem.GetProperty("retryAfterSeconds").GetInt32());
             await using (var db = data.Open())
             {
                 var quota = await db.ChatQuotas.SingleAsync(q => q.UserId == userId);

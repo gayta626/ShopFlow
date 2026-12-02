@@ -38,13 +38,17 @@ public class CategoryAcceptanceIntegrationTests
     }
 
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task ProductArrivalDuringCategoryOperation_PreservesRelationshipAndRequiresFutureConfirmation(bool rename)
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    public async Task ProductArrivalDuringCategoryOperation_PreservesRelationshipAndRequiresFutureConfirmation(bool rename, bool create)
     {
         await using var data = new PurchaseTestData();
         await data.SeedAsync(quantity: 0);
         var name = "Arrival-" + Guid.NewGuid().ToString("N");
+        var sku = "NEW-" + Guid.NewGuid().ToString("N").ToUpperInvariant();
+        var arrivingProductId = data.Products[0].Id;
         var targetId = 0;
         try
         {
@@ -61,9 +65,23 @@ public class CategoryAcceptanceIntegrationTests
             {
                 reached = true;
                 await using var competing = data.Open();
-                var product = await competing.Products.SingleAsync(p => p.Id == data.Products[0].Id);
-                product.CategoryId = targetId;
-                await competing.SaveChangesAsync();
+                if (create)
+                {
+                    var created = await PurchaseTestData.Catalog(competing).CreateAsync(new()
+                    {
+                        Sku = sku, Name = "Arrival fixture", Brand = "Fixture", Color = "Black",
+                        CategoryId = targetId, Price = 100000m, Stock = 1, IsActive = true,
+                        SwitchType = SwitchType.Linear,
+                        Connectivity = [Connectivity.Wired]
+                    });
+                    arrivingProductId = created.Id;
+                }
+                else
+                {
+                    var product = await competing.Products.SingleAsync(p => p.Id == data.Products[0].Id);
+                    product.CategoryId = targetId;
+                    await competing.SaveChangesAsync();
+                }
             });
             var service = new CategoryService(repository);
             var error = await Record.ExceptionAsync(async () =>
@@ -79,13 +97,15 @@ public class CategoryAcceptanceIntegrationTests
             await using var verify = data.Open();
             var category = await verify.Categories.SingleAsync(c => c.Id == targetId);
             Assert.Equal(error is null ? name + " renamed" : name, category.Name);
-            Assert.Equal(targetId, (await verify.Products.SingleAsync(p => p.Id == data.Products[0].Id)).CategoryId);
+            Assert.Equal(targetId, (await verify.Products.SingleAsync(p => p.Id == arrivingProductId)).CategoryId);
+            if (create) Assert.Equal(1, await verify.Products.CountAsync(p => p.Sku == sku));
             await Assert.ThrowsAsync<CategoryRenameConfirmationRequiredException>(() =>
                 new CategoryService(new CategoryRepository(verify)).UpdateAsync(targetId, new() { Name = name + " again" }));
         }
         finally
         {
             await using var cleanup = data.Open();
+            await cleanup.Products.Where(p => p.Sku == sku).ExecuteDeleteAsync();
             var product = await cleanup.Products.SingleAsync(p => p.Id == data.Products[0].Id);
             product.CategoryId = data.Products[0].CategoryId;
             await cleanup.SaveChangesAsync();

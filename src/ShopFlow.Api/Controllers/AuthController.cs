@@ -1,9 +1,11 @@
+using ShopFlow.Api.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization; // Cung cấp [Authorize] để yêu cầu đăng nhập.
 using System.Security.Claims; // Cung cấp tên claim chứa role.
 using ShopFlow.Api.Dtos.Auth;
 using ShopFlow.Api.Exceptions;
 using ShopFlow.Api.Services;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace ShopFlow.Api.Controllers;
 
@@ -19,6 +21,7 @@ public class AuthController : ControllerBase
     }
 
     [HttpPost("register")]
+    [EnableRateLimiting("auth")]
     public async Task<IActionResult> Register([FromBody] RegisterRequest request)
     {
         try
@@ -28,21 +31,22 @@ public class AuthController : ControllerBase
         }
         catch (EmailAlreadyExistsException ex)
         {
-            return Conflict(new { message = ex.Message });
+            return ApiProblem.Result(HttpContext, 409, "EMAIL_EXISTS", ex.Message);
         }
         catch (ArgumentException ex)
         {
-            return BadRequest(new { message = ex.Message });
+            return ApiProblem.Validation(HttpContext, ex.Message);
         }
     }
 
     [HttpPost("login")]
+    [EnableRateLimiting("auth")]
     public async Task<IActionResult> Login([FromBody] LoginRequest request)
     {
         var response = await _authService.LoginAsync(request);
         if (response == null)
         {
-            return Unauthorized(new { message = "Email hoặc mật khẩu không đúng" });
+            return ApiProblem.Result(HttpContext, 401, "INVALID_CREDENTIALS", "Email hoặc mật khẩu không đúng");
         }
 
         return Ok(response);
@@ -63,7 +67,7 @@ public class AuthController : ControllerBase
         var response = await _authService.GetProfileAsync(userId);
         if (response == null)
         {
-            return NotFound(new { message = "Không tìm thấy tài khoản." });
+            return ApiProblem.Result(HttpContext, 404, "NOT_FOUND", "Không tìm thấy tài khoản.");
         }
 
         return Ok(response);
@@ -101,18 +105,18 @@ public class AuthController : ControllerBase
             var response = await _authService.UpdateProfile(userId, request);
             if (response == null)
             {
-                return NotFound(new { message = "Không tìm thấy tài khoản." });
+                return ApiProblem.Result(HttpContext, 404, "NOT_FOUND", "Không tìm thấy tài khoản.");
             }
 
             return Ok(response);
         }
         catch (EmailAlreadyExistsException ex)
         {
-            return Conflict(new { message = ex.Message });
+            return ApiProblem.Result(HttpContext, 409, "EMAIL_EXISTS", ex.Message);
         }
         catch (ArgumentException ex)
         {
-            return BadRequest(new { message = ex.Message });
+            return ApiProblem.Validation(HttpContext, ex.Message);
         }
     }
 }

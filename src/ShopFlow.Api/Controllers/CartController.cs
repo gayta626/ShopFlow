@@ -1,3 +1,4 @@
+using ShopFlow.Api.Infrastructure;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ShopFlow.Api.Services;
@@ -34,15 +35,15 @@ public class CartController : ControllerBase
         }
         catch (CartConcurrencyException ex)
         {
-            return Conflict(new { code = "CONCURRENCY_CONFLICT", message = ex.Message });
+            return ApiProblem.Result(HttpContext, 409, "CONCURRENCY_CONFLICT", ex.Message);
         }
         catch (CartRuleException ex)
         {
-            return Conflict(new { code = "CART_RULE_VIOLATION", message = ex.Message });
+            return ApiProblem.Result(HttpContext, 409, "CART_RULE_VIOLATION", ex.Message);
         }
         catch (ArgumentException ex)
         {
-            return BadRequest(new { message = ex.Message });
+            return ApiProblem.Validation(HttpContext, ex.Message);
         }
     }
 
@@ -62,15 +63,15 @@ public class CartController : ControllerBase
         }
         catch (CartConcurrencyException ex)
         {
-            return Conflict(new { code = "CONCURRENCY_CONFLICT", message = ex.Message });
+            return ApiProblem.Result(HttpContext, 409, "CONCURRENCY_CONFLICT", ex.Message);
         }
         catch (CartRuleException ex)
         {
-            return Conflict(new { code = "CART_RULE_VIOLATION", message = ex.Message });
+            return ApiProblem.Result(HttpContext, 409, "CART_RULE_VIOLATION", ex.Message);
         }
         catch (ArgumentException ex)
         {
-            return BadRequest(new { message = ex.Message });
+            return ApiProblem.Validation(HttpContext, ex.Message);
         }
     }
 
@@ -90,7 +91,7 @@ public class CartController : ControllerBase
         }
         catch (CartConcurrencyException ex)
         {
-            return Conflict(new { code = "CONCURRENCY_CONFLICT", message = ex.Message });
+            return ApiProblem.Result(HttpContext, 409, "CONCURRENCY_CONFLICT", ex.Message);
         }
     }
 

@@ -32,6 +32,17 @@ export async function authRequest(path, body, signal, method) {
   });
   if (path === 'me' && session !== current) throw new DOMException('Session changed', 'AbortError');
   if (!response.ok) {
+    if (response.status === 429) {
+      const header = response.headers.get('Retry-After')?.trim() || '';
+      const seconds = /^\d+$/.test(header) ? Number(header) : (Date.parse(header) - Date.now()) / 1000;
+      const retryAfter = Number.isFinite(seconds) && seconds > 0 ? Math.ceil(seconds) : 0;
+      const error = new Error(retryAfter
+        ? `Bạn đã gửi quá nhiều yêu cầu. Vui lòng chờ ${retryAfter} giây trước khi thử lại.`
+        : 'Bạn đã gửi quá nhiều yêu cầu. Vui lòng chờ một lúc rồi thử lại.');
+      error.status = 429;
+      error.retryAfter = retryAfter;
+      throw error;
+    }
     if (path === 'me' && response.status === 401 && session === current) clearSession();
     const error = new Error(response.status === 401 ? (path === 'login' ? 'Email hoặc mật khẩu không đúng.' : 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.') : response.status === 409 ? 'Email đã được sử dụng. Hãy đăng nhập hoặc dùng email khác.' : response.status === 400 ? 'Thông tin chưa hợp lệ. Hãy kiểm tra các trường và thử lại.' : 'Chưa thể kết nối cửa hàng. Vui lòng thử lại.');
     error.status = response.status; throw error;

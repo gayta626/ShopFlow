@@ -1,3 +1,4 @@
+using ShopFlow.Api.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using ShopFlow.Api.Dtos.Products;
 using ShopFlow.Api.Entities;
@@ -36,7 +37,7 @@ public class ProductsController : ControllerBase
         }
         catch (ArgumentException ex)
         {
-            return BadRequest(new { message = ex.Message });
+            return ApiProblem.Validation(HttpContext, ex.Message);
         }
     }
 

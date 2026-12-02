@@ -10,6 +10,9 @@ using ShopFlow.Api.Services;
 using System.Text.Json.Serialization;
 using Microsoft.Extensions.FileProviders;
 using System.ComponentModel;
+using ShopFlow.Api.Infrastructure;
+
+using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,6 +20,19 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<ShopFlowDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 builder.Services.AddControllers()
+    .ConfigureApiBehaviorOptions(options =>
+    {
+        options.SuppressMapClientErrors = true;
+        options.InvalidModelStateResponseFactory = context =>
+        {
+            var errors = context.ModelState
+                .Where(entry => entry.Value?.Errors.Count > 0)
+                .ToDictionary(entry => entry.Key, entry => entry.Value!.Errors
+                    .Select(error => error.Exception is not null || string.IsNullOrWhiteSpace(error.ErrorMessage)
+                        ? "Giá trị không hợp lệ." : error.ErrorMessage).ToArray());
+            return ApiProblem.ToResult(ApiProblem.CreateValidation(context.HttpContext, errors));
+        };
+    })
     .AddJsonOptions(options =>
     {
         options.JsonSerializerOptions.Converters.Add(
@@ -52,6 +68,8 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme) // Ch
     }); // Kết thúc cấu hình Bearer và lời gọi đăng ký dịch vụ.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+builder.Services.AddExceptionHandler<ApiExceptionHandler>();
+builder.Services.AddProblemDetails();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddScoped<AuthService>();
@@ -73,6 +91,48 @@ builder.Services.AddScoped<ChatToolDispatcher>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<IChatQuotaRepository, ChatQuotaRepository>();
 builder.Services.AddScoped<ChatQuotaService>();
+builder.Services.AddRateLimiter(options =>
+{
+    options.AddPolicy("auth", httpContext =>
+    {
+        var ip = httpContext.Connection.RemoteIpAddress?.ToString()
+            ?? "unknown";
+
+        return RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: ip,
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 10,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            });
+    });
+    options.OnRejected = async (context, cancellationToken) =>
+{
+    var httpContext = context.HttpContext;
+
+    if (context.Lease.TryGetMetadata(
+        MetadataName.RetryAfter, out var retryAfter))
+    {
+        var seconds = Math.Max(
+            1, (int)Math.Ceiling(retryAfter.TotalSeconds));
+
+        httpContext.Response.Headers["Retry-After"] =
+            seconds.ToString(
+                System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    var problem = ApiProblem.Create(
+        httpContext,
+        status: 429,
+        code: "RATE_LIMITED",
+        title: "Quá nhiều yêu cầu",
+        detail: "Bạn đã gửi quá nhiều yêu cầu đăng nhập hoặc đăng ký. Vui lòng thử lại sau.");
+
+    await ApiProblem.WriteAsync(httpContext, problem);
+};
+});
 var app = builder.Build();
 
 if (args.Contains("--seed"))
@@ -92,6 +152,13 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
+app.UseExceptionHandler(new ExceptionHandlerOptions
+{
+    SuppressDiagnosticsCallback = _ => true
+});
+app.UseStatusCodePages(context => ApiProblem.WriteAsync(context.HttpContext,
+    ApiProblem.Create(context.HttpContext, context.HttpContext.Response.StatusCode)));
+
 app.UseHttpsRedirection();
 
 var configuredImagePath = app.Configuration["ProductImages:StoragePath"];
@@ -108,6 +175,8 @@ app.UseStaticFiles(new StaticFileOptions
     RequestPath = "/images/products"
 });
 
+app.UseRouting();
+app.UseRateLimiter();
 app.UseAuthentication(); // Kiểm tra token và đưa danh tính vào User trước khi kiểm tra quyền.
 app.UseAuthorization(); // Kiểm tra User có đáp ứng yêu cầu truy cập endpoint hay không.
 

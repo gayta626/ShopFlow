@@ -1,5 +1,30 @@
 # ShopFlow — Tiến độ và bàn giao
 
+## Cập nhật 02/12/2026 — bật policy rate limit auth
+
+- User đã viết/lưu phần1–2 AddRateLimiter: policy auth, fixed window10request/phút/IP, QueueLimit0, OnRejected trả429/RATE_LIMITED/Retry-After/ProblemDetails. Theo yêu cầu làm riêng phần3, trợ lý thêm UseRouting → UseRateLimiter trước authentication/authorization và EnableRateLimiting("auth") trên đúng Register/Login. Giữ /me và các action khác ngoài policy; không sửa service nghiệp vụ.
+- Build API/tests thành công trong lệnh dotnet test; test HTTP mới AuthRateLimitHttpTests pass1/1,2giây (`auth-rate-limit-20261202.trx`). Host riêng xác nhận10request invalid luân phiên login/register trả400, request11–12 đều429 đúng contract/header1–60giây; /auth/me vẫn401 và catalog200. Không chạy lại full suite, chưa kiểm chứng IP khác/cấp lượt sau1phút hoặc concurrency/load. Không đổi DB chính, không rebuild API Docker/commit. Frontend auth chưa có hiển thị429 chuyên biệt; còn kiểm chứng timeout HTTP504 và race tạo Product.
+
+## Cập nhật 02/12/2026 — sửa GAP-01/GAP-02 và kiểm thử chung
+
+- User giao sửa nốt các phần ProblemDetails. Hoàn thiện ApiProblem.Create/Result/Validation/ToResult/WriteAsync, thay các JSON lỗi trong controller; giữ status/mã nghiệp vụ, CHAT_QUOTA_EXCEEDED, Retry-After và retryAfterSeconds. Validation tự động trả errors theo field; lỗi nghiệp vụ validation chưa biết field dùng khóa rỗng. Program dùng InvalidModelStateResponseFactory, status-code pages cho lỗi không body và ApiExceptionHandler cho lỗi chưa bắt; response có type/title/status/detail/instance/code/traceId. Handler chỉ log loại exception/status/traceId, không log nguyên exception. Không đổi service nghiệp vụ hoặc schema.
+- RegisterRequest.Password sửa MinimumLength từ7 thành8, tối đa128, không trim. Đã đọc frontend: đang xử lý bằng status/code/Retry-After, tương thích response mới; không sửa frontend, không chạy UI hoặc React build trong lượt này. Không rebuild container API chính; bản đang chạy chưa được cập nhật bằng thay đổi local này.
+- Thêm13case (10HTTP +3handler) và mở rộng assertions lỗi trong AcceptanceHttpTests. Lượt toàn suite mới `problem-details-20261202.trx`:185total,182pass,3fail,0skip,26giây; cả4 AcceptanceSpecGapTests trước đây đỏ đã pass. Ba lỗi là assertions mới đọc response stream lần hai đã đóng; sửa mã test để đọc một lần, giữ kiểm tra code/status, không sửa production để vượt test. Chạy lại đúng3case bị ảnh hưởng: `problem-details-recheck-20261202.trx` pass3/3,3giây. Tổng185scenario đã có kết quả đạt qua hai lượt, không tuyên bố đã chạy lại toàn185 trên bản test cuối. Backend/test build thành công trong cả hai lệnh dotnet test, không warning/error được báo.
+- DB test5434 được khởi động và healthy; fixture tự dọn. Không gọi Gemini thật, không sửa DB chính, không thêm package/commit. Không tick buổi28 hoàn tất. Tiếp theo còn rate limit auth theo spec, kiểm chứng provider timeout HTTP504 và race tạo Product vào danh mục; không giao lại GAP-01/GAP-02 hoặc UI đơn34.
+
+## Tiếp tục 02/12/2026 — hàm dựng ProblemDetails dùng chung
+
+- Theo yêu cầu viết hộ riêng bước 1, hoàn thiện file trống Infrastructure/ApiProblem.cs: ApiProblem.Create nhận HttpContext/status/code/title/detail, trả ProblemDetails với type=about:blank, instance là đường dẫn không chứa query, code và traceId trong Extensions. Chưa nối controller/validation/auth/exception handler; GAP-02 chưa hoàn tất.
+- User yêu cầu gom sửa các lỗi rồi chạy test một lượt. Không build/test trong lượt thêm helper này; không thêm package hoặc commit. Tiếp theo user nối helper vào response lỗi các controller và cấu hình các lỗi ngoài controller.
+
+## Kết phiên 02/12/2026 — đã push, còn4test spec đỏ
+
+- Sau khi user xác nhận đích repo/nhánh, push đã thành công: origin/main nhận fe41bd3 và28723aa. Trước cập nhật tài liệu kết phiên, Git sạch và HEAD/origin/main đồng bộ0/0; mục “push bị chặn” bên dưới là lịch sử đã được giải quyết.
+- Đã kiểm tra code đã lưu và build mới cuối phiên: `dotnet build ShopFlow.slnx --no-restore` pass0warning/0error; `npm run build` pass, còn cảnh báo ký tự# trong đường dẫn. Không sửa backend/frontend, không chạy lại suite/DB/Gemini/UI trong lượt kết phiên. Kết quả172test (168pass/4fail) là lượt kiểm chứng trước đó trong phiên, không gọi là test mới cuối phiên.
+- Cập nhật learning-plan, giữ30buổi/120ID. Tracker localhost8091 đọc/ghi thành công: day-28-learn vàbuild đã tick theo bằng chứng đối chiếu/thực hành; verify=false vì còn4case lỗi và khoảng trống kiểm chứng; review=false vì chưa có phần user tự giải thích. Giữ timestamp các mục cũ, không rebuild tracker/đổi mount/xóa volume.
+- Phiên sau bắt đầu sửa GAP-01: RegisterRequest.Password cần8–128ký tự, không Trim; backend mặc định user tự viết trừ khi nhờ sửa hộ. Sau đó GAP-02 chuẩn hóa ProblemDetails cho validation/auth/lỗi nghiệp vụ/chat; dùng AcceptanceSpecGapTests làm bằng chứng hồi quy, không sửa kỳ vọng để vượt test. Tiếp tục HTTP504 provider/race tạo Product vào danh mục và rate limit auth theo báo cáo trước khi chốt buổi28. Không giao lại UI đơn34 hoặc chatbot đã xong; chưa chuyển backup/restore/CI buổi29.
+- Tài liệu bàn giao cuối phiên chỉ thay notes.md và docs/learning-plan.json, chưa commit/push bổ sung trong lượt kết phiên. Code checkpoint trước đó đã có trên GitHub.
+
 ## Git 02/12/2026 — commit đã tạo, push bị chặn
 
 - Đã tạo commit fe41bd3: Add chatbot, image workflows and acceptance checkpoint with known spec gaps (107file). Kiểm tra stage không có literal secret từ .env; .env/build/model bundle/ảnh chụp/trace không commit. Bộ test vẫn168pass/4fail như báo cáo, không coi là release đạt.

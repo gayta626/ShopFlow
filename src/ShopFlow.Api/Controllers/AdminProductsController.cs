@@ -1,3 +1,4 @@
+using ShopFlow.Api.Infrastructure;
 
 using ShopFlow.Api.Exceptions;
 using Microsoft.AspNetCore.Authorization;
@@ -36,23 +37,15 @@ public class AdminProductsController : ControllerBase
         }
         catch (ProductAlreadyExistException ex)
         {
-            return Conflict(new
-            {
-                code = "SKU_EXISTS",
-                message = ex.Message
-            });
+            return ApiProblem.Result(HttpContext, 409, "SKU_EXISTS", ex.Message);
         }
         catch (ArgumentException ex)
         {
-            return BadRequest(new { message = ex.Message });
+            return ApiProblem.Validation(HttpContext, ex.Message);
         }
         catch (CategoryNotFoundException ex)
         {
-            return BadRequest(new
-            {
-                code = "CATEGORY_NOT_FOUND",
-                message = ex.Message
-            });
+            return ApiProblem.Result(HttpContext, 400, "CATEGORY_NOT_FOUND", ex.Message);
         }
     }
 
@@ -68,39 +61,23 @@ public class AdminProductsController : ControllerBase
         }
         catch (ProductConcurrencyException ex)
         {
-            return Conflict(new
-            {
-                code = "CONCURRENCY_CONFLICT",
-                message = ex.Message
-            });
+            return ApiProblem.Result(HttpContext, 409, "CONCURRENCY_CONFLICT", ex.Message);
         }
         catch (ProductAlreadyExistException ex)
         {
-            return Conflict(new
-            {
-                code = "SKU_EXISTS",
-                message = ex.Message
-            });
+            return ApiProblem.Result(HttpContext, 409, "SKU_EXISTS", ex.Message);
         }
         catch (CategoryNotFoundException ex)
         {
-            return BadRequest(new
-            {
-                code = "CATEGORY_NOT_FOUND",
-                message = ex.Message
-            });
+            return ApiProblem.Result(HttpContext, 400, "CATEGORY_NOT_FOUND", ex.Message);
         }
         catch (ArgumentException ex)
         {
-            return BadRequest(new { message = ex.Message });
+            return ApiProblem.Validation(HttpContext, ex.Message);
         }
         catch (ProductConfigurationLockedException ex)
         {
-            return Conflict(new
-            {
-                code = "PRODUCT_CONFIGURATION_LOCKED",
-                message = ex.Message
-            });
+            return ApiProblem.Result(HttpContext, 409, "PRODUCT_CONFIGURATION_LOCKED", ex.Message);
         }
     }
 
@@ -124,7 +101,7 @@ public class AdminProductsController : ControllerBase
         }
         catch (ArgumentException ex)
         {
-            return BadRequest(new { message = ex.Message });
+            return ApiProblem.Validation(HttpContext, ex.Message);
         }
     }
 
@@ -143,11 +120,7 @@ public class AdminProductsController : ControllerBase
         catch (ProductConcurrencyException ex)
         {
             // Sản phẩm bị cập nhật đồng thời giữa lúc service đọc và lưu.
-            return Conflict(new
-            {
-                code = "CONCURRENCY_CONFLICT",
-                message = ex.Message
-            });
+            return ApiProblem.Result(HttpContext, 409, "CONCURRENCY_CONFLICT", ex.Message);
         }
     }
 
@@ -184,7 +157,7 @@ public class AdminProductsController : ControllerBase
         }
         catch (ArgumentException ex)
         {
-            return BadRequest(new { message = ex.Message });
+            return ApiProblem.Validation(HttpContext, ex.Message);
         }
     }
 

@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ShopFlow.Api.Dtos.Chat;
 using ShopFlow.Api.Services;
+using ShopFlow.Api.Infrastructure;
 
 namespace ShopFlow.Api.Controllers;
 
@@ -40,12 +41,16 @@ public class ChatController : ControllerBase
             if (!quota.Allowed)
             {
                 Response.Headers["Retry-After"] = quota.RetryAfterSeconds.ToString(System.Globalization.CultureInfo.InvariantCulture);
-                return StatusCode(429, new
-                {
-                    code = "CHAT_QUOTA_EXCEEDED",
-                    message = quota.Limit == "daily" ? "Đã hết 30 lượt chat trong ngày UTC." : "Tối đa 5 lượt chat trong một phút.",
-                    retryAfterSeconds = quota.RetryAfterSeconds
-                });
+                var problem = ApiProblem.Create(
+                    HttpContext,
+                    status: 429,
+                    code: "CHAT_QUOTA_EXCEEDED",
+                    title: "Đã vượt hạn mức chat",
+                    detail: quota.Limit == "daily" ? "Đã hết 30 lượt chat trong ngày UTC." : "Tối đa 5 lượt chat trong một phút."
+                );
+
+                problem.Extensions["retryAfterSeconds"] = quota.RetryAfterSeconds;
+                return ApiProblem.ToResult(problem);
             }
 
             var response = await _geminiService.GenerateReplyAsync(request,
@@ -54,31 +59,32 @@ public class ChatController : ControllerBase
         }
         catch (ValidationException ex)
         {
-            return BadRequest(new { message = ex.Message });
+            return ApiProblem.Validation(HttpContext, ex.Message,
+                ex.ValidationResult?.MemberNames.FirstOrDefault() ?? "");
         }
         catch (ArgumentException)
         {
-            return BadRequest(new { message = "Dữ liệu chat không hợp lệ." });
+            return ApiProblem.Validation(HttpContext, "Dữ liệu chat không hợp lệ.");
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
-            return StatusCode(504, new { message = "Gemini phản hồi quá thời gian cho phép." });
+            return ApiProblem.Result(HttpContext, 504, "AI_TIMEOUT", "Gemini phản hồi quá thời gian cho phép.");
         }
         catch (ApiException)
         {
-            return StatusCode(503, new { message = "Gemini chưa khả dụng. Kiểm tra key, model và quota." });
+            return ApiProblem.Result(HttpContext, 503, "AI_UNAVAILABLE", "Trợ lý hiện chưa khả dụng. Vui lòng thử lại sau.");
         }
         catch (Npgsql.NpgsqlException)
         {
-            return StatusCode(503, new { message = "Chưa thể kiểm tra hạn mức chat. Vui lòng thử lại sau." });
+            return ApiProblem.Result(HttpContext, 503, "SERVICE_UNAVAILABLE", "Chưa thể kiểm tra hạn mức chat. Vui lòng thử lại sau.");
         }
         catch (HttpRequestException)
         {
-            return StatusCode(503, new { message = "Không kết nối được Gemini." });
+            return ApiProblem.Result(HttpContext, 503, "AI_UNAVAILABLE", "Trợ lý hiện chưa khả dụng. Vui lòng thử lại sau.");
         }
         catch (InvalidOperationException)
         {
-            return StatusCode(503, new { message = "Gemini chưa được cấu hình hoặc không trả về văn bản." });
+            return ApiProblem.Result(HttpContext, 503, "AI_UNAVAILABLE", "Trợ lý hiện chưa khả dụng. Vui lòng thử lại sau.");
         }
     }
 

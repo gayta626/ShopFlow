@@ -1,3 +1,4 @@
+using ShopFlow.Api.Infrastructure;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ShopFlow.Api.Dtos.Orders;
@@ -33,15 +34,15 @@ public class OrdersController : ControllerBase
         }
         catch (OrderRuleException ex)
         {
-            return Conflict(new { code = ex.Code, message = ex.Message });
+            return ApiProblem.Result(HttpContext, 409, ex.Code, ex.Message);
         }
         catch (OrderConcurrencyException ex)
         {
-            return Conflict(new { code = "CONCURRENCY_CONFLICT", message = ex.Message });
+            return ApiProblem.Result(HttpContext, 409, "CONCURRENCY_CONFLICT", ex.Message);
         }
         catch (ArgumentException ex)
         {
-            return BadRequest(new { message = ex.Message });
+            return ApiProblem.Validation(HttpContext, ex.Message);
         }
     }
 
@@ -70,7 +71,7 @@ public class OrdersController : ControllerBase
         }
         catch (ArgumentException ex)
         {
-            return BadRequest(new { message = ex.Message });
+            return ApiProblem.Validation(HttpContext, ex.Message);
         }
     }
 
@@ -88,11 +89,11 @@ public class OrdersController : ControllerBase
         }
         catch (OrderRuleException ex)
         {
-            return Conflict(new { code = ex.Code, message = ex.Message });
+            return ApiProblem.Result(HttpContext, 409, ex.Code, ex.Message);
         }
         catch (OrderConcurrencyException ex)
         {
-            return Conflict(new { code = "CONCURRENCY_CONFLICT", message = ex.Message });
+            return ApiProblem.Result(HttpContext, 409, "CONCURRENCY_CONFLICT", ex.Message);
         }
     }
 
@@ -110,11 +111,11 @@ public class OrdersController : ControllerBase
         }
         catch (OrderRuleException ex)
         {
-            return Conflict(new { code = ex.Code, message = ex.Message });
+            return ApiProblem.Result(HttpContext, 409, ex.Code, ex.Message);
         }
         catch (OrderConcurrencyException ex)
         {
-            return Conflict(new { code = "CONCURRENCY_CONFLICT", message = ex.Message });
+            return ApiProblem.Result(HttpContext, 409, "CONCURRENCY_CONFLICT", ex.Message);
         }
     }
 

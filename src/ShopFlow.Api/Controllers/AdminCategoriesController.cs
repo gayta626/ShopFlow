@@ -1,3 +1,4 @@
+using ShopFlow.Api.Infrastructure;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -48,19 +49,19 @@ public class AdminCategoriesController : ControllerBase
         catch (CategoryRenameConfirmationRequiredException ex)
         {
             // Giao diện nhận mã này để hỏi Admin, rồi gửi lại confirmRename=true.
-            return Conflict(new { code = "CATEGORY_RENAME_CONFIRMATION_REQUIRED", message = ex.Message });
+            return ApiProblem.Result(HttpContext, 409, "CATEGORY_RENAME_CONFIRMATION_REQUIRED", ex.Message);
         }
         catch (CategoryAlreadyExistsException ex)
         {
-            return Conflict(new { code = "CATEGORY_EXISTS", message = ex.Message });
+            return ApiProblem.Result(HttpContext, 409, "CATEGORY_EXISTS", ex.Message);
         }
         catch (CategoryConcurrencyException ex)
         {
-            return Conflict(new { code = "CONCURRENCY_CONFLICT", message = ex.Message });
+            return ApiProblem.Result(HttpContext, 409, "CONCURRENCY_CONFLICT", ex.Message);
         }
         catch (ArgumentException ex)
         {
-            return BadRequest(new { message = ex.Message });
+            return ApiProblem.Validation(HttpContext, ex.Message);
         }
     }
 
@@ -74,11 +75,11 @@ public class AdminCategoriesController : ControllerBase
         }
         catch (CategoryAlreadyExistsException ex)
         {
-            return Conflict(new { message = ex.Message }); // Trùng tên danh mục: 409.
+            return ApiProblem.Result(HttpContext, 409, "CATEGORY_EXISTS", ex.Message); // Trùng tên danh mục: 409.
         }
         catch (ArgumentException ex)
         {
-            return BadRequest(new { message = ex.Message }); // Tên không hợp lệ sau trim: 400.
+            return ApiProblem.Validation(HttpContext, ex.Message); // Tên không hợp lệ sau trim: 400.
         }
     }
 
@@ -94,11 +95,7 @@ public class AdminCategoriesController : ControllerBase
         }
         catch (CategoryInUseException ex)
         {
-            return Conflict(new
-            {
-                code = "CATEGORY_IN_USE",
-                message = ex.Message
-            });
+            return ApiProblem.Result(HttpContext, 409, "CATEGORY_IN_USE", ex.Message);
         }
 
     }

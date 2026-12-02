@@ -20,6 +20,7 @@ public sealed class PurchaseApiHost : IAsyncLifetime
     private Process? _process;
     private readonly byte[] _key = RandomNumberGenerator.GetBytes(32);
     public HttpClient Client { get; private set; } = null!;
+    public Uri? StalledProviderProxy { get; init; }
 
     public async Task InitializeAsync()
     {
@@ -44,6 +45,16 @@ public sealed class PurchaseApiHost : IAsyncLifetime
         start.Environment["Jwt__Audience"] = "PurchaseTests";
         start.Environment["Jwt__ExpirationMinutes"] = "10";
         start.Environment["Gemini__ApiKey"] = "";
+        if (StalledProviderProxy is not null)
+        {
+            if (!StalledProviderProxy.IsLoopback || StalledProviderProxy.Scheme != "http")
+                throw new InvalidOperationException("Provider test proxy must be HTTP loopback.");
+            start.Environment["Gemini__ApiKey"] = "test-placeholder-not-a-real-key";
+            start.Environment["HTTPS_PROXY"] = StalledProviderProxy.ToString();
+            start.Environment["HTTP_PROXY"] = StalledProviderProxy.ToString();
+            start.Environment["ALL_PROXY"] = StalledProviderProxy.ToString();
+            start.Environment["NO_PROXY"] = "localhost,127.0.0.1";
+        }
         start.Environment["Logging__LogLevel__Default"] = "Warning";
         start.Environment["Logging__LogLevel__Microsoft.Hosting.Lifetime"] = "Information";
         _process = new Process { StartInfo = start, EnableRaisingEvents = true };
@@ -61,7 +72,7 @@ public sealed class PurchaseApiHost : IAsyncLifetime
             _process.Start();
             _process.BeginOutputReadLine();
             _process.BeginErrorReadLine();
-            Client = new HttpClient { BaseAddress = await ready.Task.WaitAsync(TimeSpan.FromSeconds(30)), Timeout = TimeSpan.FromSeconds(20) };
+            Client = new HttpClient { BaseAddress = await ready.Task.WaitAsync(TimeSpan.FromSeconds(30)), Timeout = TimeSpan.FromSeconds(40) };
         }
         catch
         {

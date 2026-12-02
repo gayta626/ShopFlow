@@ -879,19 +879,19 @@
         "id": "day-28-build",
         "title": "Thực hành",
         "minutes": 90,
-        "description": "Đã bổ sung18case auth/catalog/chat/race/contract. Suite02/12:172total,168pass,4fail; phát hiện register nhận mật khẩu ngoài8–128 và lỗi401/503 chưa chuẩn ProblemDetails. Chưa sửa production."
+        "description": "Đã sửa GAP-01/password8–128 và GAP-02/ProblemDetails theo ủy quyền; thêm13case HTTP/handler và mở rộng assertions. Giữ các mã nghiệp vụ/header; chưa triển khai rate limit auth."
       },
       {
         "id": "day-28-verify",
         "title": "Kiểm chứng và sửa lỗi",
         "minutes": 75,
-        "description": "Backend build và React build đạt; suite mới168pass/4fail. UI đơn34 Pending→Paid→Shipped→Completed đạt, tồn chỉ giảm một lần. Còn sửa4test spec đỏ, HTTP504 provider và race tạo Product vào danh mục; chưa hoàn tất kiểm chứng."
+        "description": "02/12 sau sửa: build trong test đạt; full185case có182pass/3lỗi do assertions đọc stream hai lần. Sửa mã test, chạy lại đúng3case đạt3/3; không phải full185pass một lượt. Cả4test spec cũ đã pass. Còn HTTP504 provider, race tạo Product và rate limit auth; UI đơn34 là bằng chứng lịch sử."
       },
       {
         "id": "day-28-review",
         "title": "Tổng kết",
         "minutes": 30,
-        "description": "Ghi vào notes: đã làm gì, bằng chứng build/test, lỗi còn lại. Tự giải thích phần vừa học và đối chiếu mục tiêu: Có báo cáo các kịch bản đã pass/fail, không tính mục tiêu thành kết quả."
+        "description": "Đã cập nhật notes/báo cáo IT01–IT20 sau sửa GAP-01/GAP-02; thay đổi local chưa commit/push hoặc rebuild API chính. Còn phần tự giải thích, rate limit auth và hai khoảng trống kiểm chứng; giữ tổng kết mở."
       }
     ]
   },
