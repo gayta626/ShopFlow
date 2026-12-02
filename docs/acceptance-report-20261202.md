@@ -2,6 +2,8 @@
 
 Ngày chốt báo cáo: 02/12/2026 (Asia/Saigon). **Chưa nghiệm thu toàn bộ MVP.**
 
+Kết phiên02/12: build backend mới0warning/0error và React build pass (cảnh báo đường dẫn#); không chạy lại suite/UI. Tracker đã tick kiểm chứng buổi28, giữ tự tổng kết mở. HEAD local da17f73; tài liệu bàn giao còn modified, trợ lý không commit/push. API Docker chính chưa rebuild bằng bản mới.
+
 ## Kết quả mới nhất: 189/189 pass và UI429 đạt
 
 - Full suite `acceptance-complete-20261202.trx` ngày02/12:189pass/189total,0fail,0skip; thời gian chạy11:29:56–11:31:45 Asia/Saigon. Build API/tests và React build thành công; Vite vẫn cảnh báo ký tự# trong đường dẫn.

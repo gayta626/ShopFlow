@@ -1,5 +1,13 @@
 # ShopFlow — Tiến độ và bàn giao
 
+## Kết phiên 02/12/2026 — kiểm chứng buổi28 đã tick
+
+- Đã đọc code đã lưu: password8–128, policy auth10request/phút/IP, OnRejected429/Retry-After/ProblemDetails, UseRouting→UseRateLimiter và attribute trên Register/Login, frontend xử lý429. Build mới cuối phiên `dotnet build ShopFlow.slnx --no-restore` pass0warning/0error; `npm run build` pass, còn cảnh báo đường dẫn#. Không chạy lại test/DB/Gemini/UI trong lượt kết phiên. Full189/189 và UI429 mock đạt là bằng chứng trước đó cùng ngày, không gọi là lần chạy mới cuối phiên.
+- Đã giải thích request là POST login/register, limiter từ chối trước controller; reload/đổi tab hoặc trình duyệt cùng IP không reset bộ đếm backend; cửa sổ mới cấp lượt, restart API reset vì lưu RAM. User mới hỏi để hiểu, chưa tự trình bày lại; không suy diễn đã hoàn thành tự tổng kết.
+- Docker engine/tracker lúc đầu tắt; đã mở Docker Desktop, khởi động Compose PersonalProgress riêng, không rebuild/xóa volume/đổi mount. /api/progress và /api/confirm xác nhận day-28-verify=true lúc05:38:23UTC; learn/build giữ timestamp03:05:12/14UTC, review=false. Giữ30buổi/120ID. Không sửa service tracker hoặc gắn vào ShopFlow.
+- Git lúc đầu kết phiên: code đã nằm trong HEAD da17f73 (extra); local hơn remote-tracking origin/main1commit, chưa fetch nên không kết luận trạng thái remote hiện tại. Chỉ docs/acceptance-report-20261202.md,docs/learning-plan.json,notes.md còn modified. Trợ lý không commit/push hoặc chỉnh backend/frontend trong lượt kết phiên. Chưa rebuild API Docker chính bằng bản mới.
+- Phiên sau: tổng kết ngắn luồng request→rate limit→validation/controller→ProblemDetails, rồi chuyển buổi29 backup/restore/CI. Phần kiểm chứng nghiệp vụ buổi28 đã hoàn tất phạm vi chốt, không giao lại password/ProblemDetails/rate limit/HTTP504/race/UI429. Khi kiểm tra bản demo chính, cần rebuild API trước; không coi bật Docker là đã deploy code mới.
+
 ## Cập nhật 02/12/2026 — UI429 đã kiểm chứng, hoàn tất phạm vi test buổi28
 
 - User yêu cầu tiếp tục sau khi lần mở browser trước bị lỗi duyệt. Lần này đã mở Edge session riêng auth429, khởi động lại preview4178 và chạy web/check-auth-rate-limit.cjs thành công:5request mock, login/register429, Retry-After dạng giây/HTTP-date/không hợp lệ, giữ input, focus vào alert, không auto retry, hồi quy409, responsive320/390/768/1440 không tràn ngang; pageerror rỗng. Đã xem ảnh desktop/mobile trong artifacts. Console có đúng5HTTP lỗi429/409 do mock chủ động, không phải lỗi JavaScript. Đã đóng phiên browser test riêng.
