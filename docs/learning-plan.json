@@ -879,19 +879,19 @@
         "id": "day-28-build",
         "title": "Thực hành",
         "minutes": 90,
-        "description": "Đã sửa GAP-01/password8–128 và GAP-02/ProblemDetails theo ủy quyền; thêm13case HTTP/handler và mở rộng assertions. Giữ các mã nghiệp vụ/header; chưa triển khai rate limit auth."
+        "description": "Đã sửa GAP-01/password8–128, GAP-02/ProblemDetails và bật rate limit auth10request/phút/IP. Frontend có thông báo429/Retry-After; bổ sung test timeout HTTP504, race tạo Product và rate limit theo IP/cấp lại lượt."
       },
       {
         "id": "day-28-verify",
         "title": "Kiểm chứng và sửa lỗi",
         "minutes": 75,
-        "description": "02/12 sau sửa: build trong test đạt; full185case có182pass/3lỗi do assertions đọc stream hai lần. Sửa mã test, chạy lại đúng3case đạt3/3; không phải full185pass một lượt. Cả4test spec cũ đã pass. Còn HTTP504 provider, race tạo Product và rate limit auth; UI đơn34 là bằng chứng lịch sử."
+        "description": "02/12 full suite189/189pass,0fail/skip; build backend/frontend đạt. HTTP504 proxy loopback, race tạo Product, IP khác/cấp lại lượt sau61giây đạt. UI429 Edge mock chạy sau đó đạt:Retry-After,giữ field,focus,không auto retry,409,responsive320–1440. Đã xem ảnh. Hoàn tất phạm vi kiểm chứng; UI đơn34 là bằng chứng lịch sử."
       },
       {
         "id": "day-28-review",
         "title": "Tổng kết",
         "minutes": 30,
-        "description": "Đã cập nhật notes/báo cáo IT01–IT20 sau sửa GAP-01/GAP-02; thay đổi local chưa commit/push hoặc rebuild API chính. Còn phần tự giải thích, rate limit auth và hai khoảng trống kiểm chứng; giữ tổng kết mở."
+        "description": "Đã cập nhật notes/báo cáo189/189test và UI429 đạt; thay đổi local chưa commit/push hoặc rebuild API chính. Còn người dùng tự giải thích request→rate limit→validation/controller→ProblemDetails; sau đó sang buổi29 backup/restore/CI."
       }
     ]
   },

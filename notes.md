@@ -1,5 +1,20 @@
 # ShopFlow — Tiến độ và bàn giao
 
+## Cập nhật 02/12/2026 — UI429 đã kiểm chứng, hoàn tất phạm vi test buổi28
+
+- User yêu cầu tiếp tục sau khi lần mở browser trước bị lỗi duyệt. Lần này đã mở Edge session riêng auth429, khởi động lại preview4178 và chạy web/check-auth-rate-limit.cjs thành công:5request mock, login/register429, Retry-After dạng giây/HTTP-date/không hợp lệ, giữ input, focus vào alert, không auto retry, hồi quy409, responsive320/390/768/1440 không tràn ngang; pageerror rỗng. Đã xem ảnh desktop/mobile trong artifacts. Console có đúng5HTTP lỗi429/409 do mock chủ động, không phải lỗi JavaScript. Đã đóng phiên browser test riêng.
+- Đây là kiểm chứng UI với mock; backend189/189pass, rate limit/IP/reset và HTTP504/race là kết quả lượt trước trong cùng ngày, không chạy lại suite/React build. Không gọi Gemini thật/ghi DB chính hoặc thay production trong lượt tiếp tục này.
+- Phạm vi kiểm chứng còn lại buổi28 đã xong. Cập nhật báo cáo/learning-plan, giữ30buổi/120ID; chưa tự tick tổng kết vì cần user tự giải thích. Chưa rebuild API Docker chính/commit/push. Bước học tiếp theo: user tóm tắt luồng request→rate limit→validation/controller→ProblemDetails; sau đó chuyển buổi29 backup/restore/CI, không giao lại kiểm chứng đã đạt.
+
+## Cập nhật 02/12/2026 — full suite189/189, còn kiểm tra UI429
+
+- Theo yêu cầu tiếp tục kiểm chứng, bổ sung race tạo Product thật qua ProductsService sau HasProductAsync của thao tác rename/delete danh mục. Hai case mới đều pass: FK bảo vệ delete; rename có thứ tự tuần tự hợp lệ hoặc concurrency conflict, lần rename sau cần xác nhận. Không sửa logic production backend để vượt test.
+- Mở rộng AuthRateLimitHttpTests:10request login/register dùng chung một IP; request11–12 trả429/header; IP nguồn127.0.0.2 vẫn được nhận; chờ61giây thật rồi IP đầu được cấp lượt lại; /me/catalog không bị áp policy auth. Case pass61giây. Đây không phải load test quy mô lớn.
+- ChatTimeoutHttpTests chạy API/SDK thật với key giả và proxy HTTP loopback chỉ nhận CONNECT rồi giữ kết nối, không forward Internet/Gemini. HTTP504/AI_TIMEOUT đạt sau khoảng20,6giây, quota vẫn tăng1, catalog200. Chỉ thêm cấu hình proxy trong testhost; không đổi GeminiService/controller/timeout production. Không tuyên bố đã gọi provider thật hoặc giả lập thành công mọi lỗi mạng.
+- Full suite `acceptance-complete-20261202.trx`:189total/189pass/0fail/0skip, đã đọc TRX mới sau khi session process không còn; chạy từ11:29:56 đến11:31:45 giờ Asia/Saigon. API/tests build thành công. React build pass, còn cảnh báo đường dẫn#. Không có lượt test chọn lọc thay thế kết quả full này.
+- Frontend authRequest đã xử lý429 với Retry-After dạng số giây hoặc HTTP-date, fallback khi thiếu/sai; giữ nguyên input và không tự retry. Viết web/check-auth-rate-limit.cjs để kiểm tra login/register,focus alert,giữ field,không auto retry,responsive320–1440. Chưa chạy browser script/chưa có ảnh xác nhận: lệnh mở Edge riêng bị auto-review không hoàn thành do hết usage limit. Lệnh chưa thực thi; không đi đường vòng. Preview4178 đã khởi động trước đó, cần kiểm tra còn chạy khi tiếp tục. Chưa rebuild API Docker chính/commit/push hoặc tick buổi28 hoàn tất.
+- Tiếp theo chỉ còn chạy kiểm chứng UI429 khi cơ chế duyệt hoạt động trở lại, cập nhật kết quả và phần user tự tổng kết trước bàn giao buổi29. Không giao lại backend rate limit/timeout/race đã đạt.
+
 ## Cập nhật 02/12/2026 — bật policy rate limit auth
 
 - User đã viết/lưu phần1–2 AddRateLimiter: policy auth, fixed window10request/phút/IP, QueueLimit0, OnRejected trả429/RATE_LIMITED/Retry-After/ProblemDetails. Theo yêu cầu làm riêng phần3, trợ lý thêm UseRouting → UseRateLimiter trước authentication/authorization và EnableRateLimiting("auth") trên đúng Register/Login. Giữ /me và các action khác ngoài policy; không sửa service nghiệp vụ.
