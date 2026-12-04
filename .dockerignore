@@ -8,3 +8,8 @@
 .env
 **/sixlabors.lic
 .env.*
+web/dist/
+web/public/background-worker/
+artifacts/
+**/TestResults/
+.playwright-cli/

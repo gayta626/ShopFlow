@@ -1,5 +1,40 @@
 # ShopFlow — Tiến độ và bàn giao
 
+## Kết phiên 04/12/2026 — tiếp tục trên PC, buổi 30 demo và bàn giao
+
+- Nhánh ci/shopflow, HEAD 1519b65. Đọc GitHub Actions xác nhận cả hai run 47263999354 và [47264925657](https://github.com/gayta626/ShopFlow/actions/runs/47264925657) success. Suite local 189/189 là lần chạy trước trong ngày. Build mới cuối phiên trên Lenovo: .NET 0 warning/0 error, React pass với cảnh báo đường dẫn chứa #. Không chạy lại suite khi kết phiên.
+- Theo ảnh terminal từ PC Hi, Test-PhotoRestore.ps1 đã chạy đến cuối: API chính bật lại, môi trường restore có 8 migration và 5 bản ghi ảnh. Ảnh thử sản phẩm 3 có 294283 byte, SHA-256 khớp trước/sau. Backup PC ở thư mục ShopFlow-Backups/photo-check-803bba42c512 bên cạnh repo; main dùng để chuyển dữ liệu, demo chứa fixture. Không coi đây là xác minh hash của cả 5 ảnh. PC đã có CI và script, có thể làm tiếp ngay.
+- Trên Lenovo, script có thêm #Requires -Version 7.4 để PowerShell 5.1 dừng trước khi chạy Docker. Thay đổi còn local; không commit/push cuối phiên. Đã giải thích API chính, volume ảnh, backup và CI; chưa có phần tự tổng kết đầy đủ của người học.
+- PersonalProgress: localhost:8091 trên Lenovo không phản hồi, không có container tracker và đường dẫn C:\Users\Hi\Documents\PersonalProgress không tồn tại trên máy này. Chưa tick web. Khi truy cập được tracker hiện hữu, đối chiếu và tick learn/build/verify buổi 29; giữ review cho phần tự trình bày.
+- Phiên sau vào buổi 30 trên PC: rà README và chuẩn bị hướng dẫn chạy/demo từ bản clone mới với dữ liệu mẫu. Không giao lại buổi backup/restore hay cấu hình CI.
+
+## 04/12/2026 — CI đã cấu hình và kiểm tra các lệnh trên máy local
+
+- `.github/workflows/ci.yml` chạy khi push, pull request hoặc chạy tay. Job backend dùng Ubuntu, .NET 10 Debug, PostgreSQL 17 riêng cổng 5434; job frontend dùng Node 24, npm ci và Vite build. Quyền contents: read.
+- Lượt local mới: dotnet restore/build thành công (0 warning/error), test PostgreSQL đạt 189/189 trong 2 phút 2 giây, không skip; kết quả ci-local-20261204.trx. npm ci và npm run build đạt, cảnh báo đường dẫn # trên Windows. Chưa có run trên GitHub Actions; chưa commit/push.
+
+## 04/12/2026 — khôi phục PostgreSQL và ảnh qua API thành công
+
+- Hai migration AddProductImages và AddChatQuotas đã được áp dụng ở lượt trước. Lượt này backup DB chính và thư mục ảnh vào `../ShopFlow-Backups/photo-check-660ebd63f351/main`, bật lại API rồi restore vào database thử. Chỉ trên bản sao: tạo Admin thử, upload keyboard.jpg cho sản phẩm 2 qua HTTP 201, đọc danh sách ảnh public và GET ảnh.
+- Thư mục `demo` cùng cấp chứa dump và ảnh của bản thử. Restore vào database và container API mới, kiểm tra có 8 migration, 1 bản ghi ảnh. GET ảnh đúng URL sau restore trả 294283 byte, SHA-256 trùng trước restore (A0CB3C654DECC53FECFCC1707E53E2AB232B004EBFF1CEBC30CBBF70BBF10767). Đã dọn container thử. Script chạy lại: tools/Test-PhotoRestore.ps1. Kiểm chứng HTTP trên cùng máy, chưa chạy trên máy vật lý thứ hai. Tiếp theo: CI build/test.
+
+## 02/12/2026 — kiểm chứng restore bản 2026-12-02_140147
+
+- Dump 22.545 byte đã restore thành công bằng pg_restore trong một transaction vào PostgreSQL 17 tạm, network none. Truy vấn đọc được 2 sản phẩm, 1 đơn, 6 dòng lịch sử migration. Chép thư mục product-images vào nơi thử được 0 file. Container tạm đã dừng và tự xóa, không ghi DB chính.
+- Bản khôi phục chưa có bảng ProductImages, trong khi code hiện có 8 migration. Chưa có ảnh thật để kiểm chứng phục hồi nội dung ảnh. Bước kế tiếp đối chiếu các migration trên DB chính trước khi cập nhật schema và tạo bản backup mới.
+
+## 02/12/2026 — đã chạy React và API chung cổng 8080
+
+- Đã đặt file license người dùng cung cấp vào vị trí Compose yêu cầu, xác nhận Git bỏ qua. Docker build Release và React thành công, DB healthy và API đã khởi động. Compose tạo volume product-images trên máy này.
+- Kiểm tra HTTP thật: / và /login trả HTML 200, JS/CSS trả 200, /api/products?page=1&size=1 trả JSON 200, URL API và ảnh thử không tồn tại trả 404 application/problem+json. Chưa kiểm tra bằng trình duyệt trong lượt này. Bước kế tiếp: backup PostgreSQL và ảnh, restore thử riêng rồi CI.
+
+## Tiếp tục 02/12/2026 — đóng gói React vào API, chưa kiểm chứng container
+
+- Dockerfile thêm stage Node24/npm ci/build, copy dist vào wwwroot của image API. Program thêm phục vụ file tĩnh/index và SPA fallback; đường dẫn API/images không tồn tại giữ 404 ProblemDetails. .dockerignore loại dist/worker sinh tự động/artifacts/TestResults.
+- Build mới dotnet build ShopFlow.slnx --no-restore ngoài sandbox pass 0 error, 1 warning thiếu license ImageSharp. npm ci theo lockfile thành công; npm run build pass, còn cảnh báo đường dẫn chứa #. Không chạy lại suite nghiệp vụ/UI.
+- Máy Lenovo hiện Docker engine chưa chạy (thử cả ngoài sandbox); src/ShopFlow.Api/sixlabors.lic không tồn tại. Docker Release dùng secret này nên chưa thể hoàn tất build/deploy/kiểm chứng cổng8080. Cần user khôi phục license hợp lệ vào file local đã gitignore, không gửi nội dung vào chat. Chưa xác nhận SPA deep link/API404 trên container. Không commit/push; backup/restore và CI chưa triển khai.
+
+
 ## Kết phiên 02/12/2026 — kiểm chứng buổi28 đã tick
 
 - Đã đọc code đã lưu: password8–128, policy auth10request/phút/IP, OnRejected429/Retry-After/ProblemDetails, UseRouting→UseRateLimiter và attribute trên Register/Login, frontend xử lý429. Build mới cuối phiên `dotnet build ShopFlow.slnx --no-restore` pass0warning/0error; `npm run build` pass, còn cảnh báo đường dẫn#. Không chạy lại test/DB/Gemini/UI trong lượt kết phiên. Full189/189 và UI429 mock đạt là bằng chứng trước đó cùng ngày, không gọi là lần chạy mới cuối phiên.
