@@ -905,25 +905,25 @@
         "id": "day-29-learn",
         "title": "Hiểu bài và chuẩn bị",
         "minutes": 45,
-        "description": "Hiểu React wwwroot, container API, DB volume và quản lý secret."
+        "description": "Đã học cách React và API chạy cùng container, phân biệt image với volume, dữ liệu DB với file ảnh và cách CI kiểm tra từng commit."
       },
       {
         "id": "day-29-build",
         "title": "Thực hành",
         "minutes": 90,
-        "description": "Đóng gói React vào API; cấu hình CI build/test; viết quy trình backup/restore."
+        "description": "Đã đóng gói React vào API, đưa workflow CI và script Test-PhotoRestore.ps1 lên nhánh ci/shopflow, chạy bài restore trên PC."
       },
       {
         "id": "day-29-verify",
         "title": "Kiểm chứng và sửa lỗi",
         "minutes": 75,
-        "description": "Khởi động Compose từ image mới; backup và restore vào database thử riêng; kiểm tra dữ liệu."
+        "description": "Đã kiểm chứng Compose và restore riêng. Ảnh terminal PC: 8 migration, 5 bản ghi ảnh, hash của ảnh thử sản phẩm 3 khớp. GitHub Actions run 47264925657 thành công."
       },
       {
         "id": "day-29-review",
         "title": "Tổng kết",
         "minutes": 30,
-        "description": "Ghi vào notes: đã làm gì, bằng chứng build/test, lỗi còn lại. Tự giải thích phần vừa học và đối chiếu mục tiêu: Build đầy đủ, có backup/restore đã thử và CI cơ bản."
+        "description": "Đã ghi bàn giao hai máy trong notes. Còn phần người học tự giải thích database và volume ảnh cần đi cùng nhau khi chuyển máy. Tiếp tục buổi 30 demo và README."
       }
     ]
   },

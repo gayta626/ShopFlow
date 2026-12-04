@@ -1,5 +1,13 @@
 # ShopFlow — Tiến độ và bàn giao
 
+## Kết phiên 04/12/2026 — tiếp tục trên PC, buổi 30 demo và bàn giao
+
+- Nhánh ci/shopflow, HEAD 1519b65. Đọc GitHub Actions xác nhận cả hai run 47263999354 và [47264925657](https://github.com/gayta626/ShopFlow/actions/runs/47264925657) success. Suite local 189/189 là lần chạy trước trong ngày. Build mới cuối phiên trên Lenovo: .NET 0 warning/0 error, React pass với cảnh báo đường dẫn chứa #. Không chạy lại suite khi kết phiên.
+- Theo ảnh terminal từ PC Hi, Test-PhotoRestore.ps1 đã chạy đến cuối: API chính bật lại, môi trường restore có 8 migration và 5 bản ghi ảnh. Ảnh thử sản phẩm 3 có 294283 byte, SHA-256 khớp trước/sau. Backup PC ở thư mục ShopFlow-Backups/photo-check-803bba42c512 bên cạnh repo; main dùng để chuyển dữ liệu, demo chứa fixture. Không coi đây là xác minh hash của cả 5 ảnh. PC đã có CI và script, có thể làm tiếp ngay.
+- Trên Lenovo, script có thêm #Requires -Version 7.4 để PowerShell 5.1 dừng trước khi chạy Docker. Thay đổi còn local; không commit/push cuối phiên. Đã giải thích API chính, volume ảnh, backup và CI; chưa có phần tự tổng kết đầy đủ của người học.
+- PersonalProgress: localhost:8091 trên Lenovo không phản hồi, không có container tracker và đường dẫn C:\Users\Hi\Documents\PersonalProgress không tồn tại trên máy này. Chưa tick web. Khi truy cập được tracker hiện hữu, đối chiếu và tick learn/build/verify buổi 29; giữ review cho phần tự trình bày.
+- Phiên sau vào buổi 30 trên PC: rà README và chuẩn bị hướng dẫn chạy/demo từ bản clone mới với dữ liệu mẫu. Không giao lại buổi backup/restore hay cấu hình CI.
+
 ## 04/12/2026 — CI đã cấu hình và kiểm tra các lệnh trên máy local
 
 - `.github/workflows/ci.yml` chạy khi push, pull request hoặc chạy tay. Job backend dùng Ubuntu, .NET 10 Debug, PostgreSQL 17 riêng cổng 5434; job frontend dùng Node 24, npm ci và Vite build. Quyền contents: read.

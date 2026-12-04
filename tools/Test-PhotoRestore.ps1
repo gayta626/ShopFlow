@@ -1,4 +1,5 @@
-﻿# Run with PowerShell 7.4+ from the ShopFlow repository root.
+﻿#Requires -Version 7.4
+# Run from the ShopFlow repository root.
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 $tag = [guid]::NewGuid().ToString('N').Substring(0, 12)
