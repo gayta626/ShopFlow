@@ -160,6 +160,8 @@ app.UseStatusCodePages(context => ApiProblem.WriteAsync(context.HttpContext,
     ApiProblem.Create(context.HttpContext, context.HttpContext.Response.StatusCode)));
 
 app.UseHttpsRedirection();
+app.UseDefaultFiles();
+app.UseStaticFiles();
 
 var configuredImagePath = app.Configuration["ProductImages:StoragePath"];
 if (string.IsNullOrWhiteSpace(configuredImagePath))
@@ -181,5 +183,12 @@ app.UseAuthentication(); // Kiểm tra token và đưa danh tính vào User trư
 app.UseAuthorization(); // Kiểm tra User có đáp ứng yêu cầu truy cập endpoint hay không.
 
 app.MapControllers();
+
+// Unknown API/image URLs must remain 404 instead of receiving the React page.
+app.MapFallback("/api/{**path}", context => ApiProblem.WriteAsync(context,
+    ApiProblem.Create(context, StatusCodes.Status404NotFound)));
+app.MapFallback("/images/{**path}", context => ApiProblem.WriteAsync(context,
+    ApiProblem.Create(context, StatusCodes.Status404NotFound)));
+app.MapFallbackToFile("index.html");
 
 app.Run();
