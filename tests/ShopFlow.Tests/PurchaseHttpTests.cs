@@ -21,6 +21,7 @@ public sealed class PurchaseApiHost : IAsyncLifetime
     private readonly byte[] _key = RandomNumberGenerator.GetBytes(32);
     public HttpClient Client { get; private set; } = null!;
     public Uri? StalledProviderProxy { get; init; }
+    public string EnvironmentName { get; init; } = "Testing";
 
     public async Task InitializeAsync()
     {
@@ -36,7 +37,7 @@ public sealed class PurchaseApiHost : IAsyncLifetime
         };
         start.ArgumentList.Add(Path.Combine(AppContext.BaseDirectory, "ShopFlow.Api.dll"));
         start.Environment["ASPNETCORE_URLS"] = "http://127.0.0.1:0";
-        start.Environment["ASPNETCORE_ENVIRONMENT"] = "Testing";
+        start.Environment["ASPNETCORE_ENVIRONMENT"] = EnvironmentName;
         start.Environment["ASPNETCORE_HTTPS_PORT"] = "";
         start.Environment["ConnectionStrings__DefaultConnection"] =
             "Host=localhost;Port=5434;Database=shopflow_test;Username=shopflow_test;Password=local_test_only";

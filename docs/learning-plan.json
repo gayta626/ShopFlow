@@ -943,13 +943,13 @@
         "id": "day-30-build",
         "title": "Thực hành",
         "minutes": 90,
-        "description": "Viết README setup/API/kiểm thử; chuẩn bị tài khoản và dữ liệu demo; deploy nếu đã có môi trường."
+        "description": "06/12: README kèm ảnh, .env.example, seed Admin và dọn WeatherForecast đã làm. 07/12: đã bổ sung Swagger UI Development và Authorize JWT theo yêu cầu mới, kiểm chứng browser401/403/200 và2test OpenAPI đạt. Chưa deploy public."
       },
       {
         "id": "day-30-verify",
         "title": "Kiểm chứng và sửa lỗi",
         "minutes": 75,
-        "description": "Demo mua–thanh toán–hủy, quản trị, chatbot; ghi giới hạn và backlog. Nếu lỗi còn nhiều, dùng buổi này sửa lỗi."
+        "description": "06/12: suite mới196/196pass, build backend/Docker/React đạt; DB thử trống áp8migration, seed lặp, login Admin seed và upload ảnh đạt. Chụp/xem trang chủ và catalog desktop/mobile. UI vòng đời đơn và Gemini là bằng chứng lịch sử, chưa chạy lại trong lượt bàn giao."
       },
       {
         "id": "day-30-review",

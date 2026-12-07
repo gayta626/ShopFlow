@@ -1,5 +1,50 @@
 # ShopFlow — Tiến độ và bàn giao
 
+## 07/12/2026 — chốt Git sau Swagger
+
+- User đã xác nhận rõ “ok commit push đi” cho bản bàn giao lên origin/main. Yêu cầu xác nhận và lần bị chặn trước đó là lịch sử, không còn là phần chờ user.
+- Bản chốt gồm README/ảnh/báo cáo, .env.example, seed Admin và test, dọn WeatherForecast, Swagger UI/Authorize JWT và test OpenAPI. Kiểm chứng gần nhất: full196/196 ngày06/12; 2test Swagger và browser401/403/200 ngày07/12. CI sau push sẽ kiểm tra toàn bộ bản chốt; không ghi kết quả CI khi chưa có.
+
+## 07/12/2026 — Swagger Authorize JWT đã hoàn tất
+
+- Theo yêu cầu làm hộ, thêm OpenAPI document transformer khai báo HTTP Bearer JWT và operation transformer gắn security chỉ khi metadata có IAuthorizeData, bỏ qua IAllowAnonymous. Không đổi middleware xác thực/phân quyền, không thêm package. README có cách login → dán accessToken không kèm Bearer → gọi API.
+- Hai test SwaggerAuthorizationTests mới đạt2/2 (swagger-auth-ready-20261207.trx), build API/test thành công: scheme/endpoint public/protected, HTTP401/403/200, testhost Production không expose Swagger/OpenAPI. Lượt đầu thất bại do db-test5434 tắt; sau bật healthy đã chạy lại đạt. Không chạy lại full198test;196/196 là lượt06/12.
+- Browser Edge riêng với API Development/khóa JWT thử/DBtest: nhập token qua Authorize, Execute GET /api/auth/admin-check, xác nhận header không có khi thiếu token→401; đúng Bearer Customer→403; đúng Bearer Admin→200. Token fixture ký riêng, không phải login bằng tài khoản thật; không sửa dữ liệu chính hoặc in token. Đã xem ảnh hộp thoại trống artifacts/swagger-authorize-20261207.png, đóng browser/testhost và xóa file token fixture.
+- Đã rebuild và cập nhật API Docker chính, giữ DB/volume, không seed/migrate. OpenAPI tại localhost8080 xác nhận Bearer, admin-check có security và Login public. Swagger chỉ bật Development. Chưa commit/push; bước tiếp theo chốt thay đổi Git theo yêu cầu user sau phần API, không giao lại Swagger đã đạt.
+
+## 07/12/2026 — Swagger UI public đã kiểm chứng
+
+- Theo yêu cầu làm hộ bước cấu hình, Program.cs thêm UseSwaggerUI trong Development, trỏ /openapi/v1.json, tên ShopFlow API v1. User đã cài Swashbuckle.AspNetCore.SwaggerUI 11.0.1. .env local đổi riêng SHOPFLOW_ENVIRONMENT=Development, không ghi secret vào tài liệu.
+- Lượt 06/12 build .NET mới 0 warning/error và Docker Release/React build đạt; API chính đã rebuild, giữ volume/database, không seed/migrate. Kiểm chứng browser khi đó bị bộ duyệt hết hạn mức, không thực thi.
+- Tiếp tục 07/12: bật lại Docker/API; HTTP /swagger/index.html 200, OpenAPI3.1.1 gồm28path có GET /api/products. Edge thực hiện GET /api/products → Try it out → Execute, assertion200 và items là array đạt, console0error/warning; đã xem ảnh artifacts/swagger-public-20261207.png và đóng browser thử. Không sửa dữ liệu hoặc gọi Gemini, không chạy lại full suite.
+- README đã cập nhật Swagger ở Development. Mới hoàn thành giao diện và thử API public; chưa cấu hình Authorize JWT. Bước tiếp theo là Bearer security scheme và kiểm chứng gửi token cho API cần quyền trước khi chốt Swagger/push. Chưa commit/push.
+
+## 06/12/2026 — hoàn thiện bàn giao ngoài Swagger UI
+
+- Commit/push chưa thực hiện: bộ duyệt tự động chặn lệnh vì chưa có xác nhận rõ của user cho commit/push lên origin/main. Bản bàn giao đã stage và kiểm tra không chứa giá trị secret từ .env hoặc license/artifacts. Cần user xác nhận bước Git cuối; không chạy đường vòng.
+- Người dùng giao làm các mục còn lại trừ trang thử API: đã dọn WeatherForecast, thêm .env.example, seed Admin qua cấu hình, ảnh README và chuẩn bị commit/push bản bàn giao. Không triển khai Swagger UI/deploy public/thanh toán thật.
+- Seed Admin có hash/Cart, chuẩn hóa email, validation; chạy lại giữ tài khoản/catalog, trùng Customer thì dừng, không nâng quyền. Chỉ chạy --seed; không tự migrate. README mô tả xóa bootstrap credentials khỏi env sau khi dùng. Không seed hoặc sửa dữ liệu chính.
+- Build mới 0 warning/error; full suite mới 196/196 pass, 0 skip, TRX handoff-20261206.trx. Docker/React build và seed/login/upload Admin trên DB riêng đạt; 3 ảnh trang chủ/catalog desktop/mobile đã chụp, xem lại. Báo cáo docs/handoff-20261206.md ghi rõ lỗi locator script đã xử lý và giới hạn, không tuyên bố script ban đầu exit0.
+- Đã dọn container/network/volume thử, bản sao env/license và đóng browser thử. Còn Swagger UI theo yêu cầu để lại; các chức năng mở rộng và deploy chưa làm. Phần tự trình bày kiến thức chưa đánh dấu hoàn thành.
+
+## 04/12/2026 — kiểm chứng README trên database trống đạt
+
+- Đã xuất source sạch từ HEAD 9567658 nhánh main (trạng thái PC hiện tại, khác bàn giao Lenovo), dùng Compose project/image/cổng/volume thử riêng. Không clone remote; có cache Docker/NuGet và license local. Restore, 8 migration, Docker Release + React build, seed hai lần (SQL xác nhận 1 danh mục/1 sản phẩm), HTTP health/catalog/homepage/login, register/login Customer/Admin đạt.
+- Phát hiện SQL README dùng UPPER không khớp NormalizedEmail chữ thường: UPDATE 0. Đã sửa thành LOWER(TRIM(...)); lần cuối UPDATE 1, profile Admin và endpoint Admin thành công. Không sửa backend. Script thử từng lỗi truyền stdin SQL, đã sửa riêng script và chạy lại.
+- Báo cáo docs/readme-verification-20261204.md ghi bằng chứng/giới hạn/cảnh báo. Container/network/volume thử đã dọn; bản sao env/license đã xóa, dữ liệu chính giữ nguyên. Chưa chạy browser UI, full suite, Gemini hoặc backup mới; kết quả 189/189 vẫn là lịch sử. Không commit/push.
+- Quy trình thiết lập README đã có kiểm chứng smoke HTTP; không gọi là toàn bộ demo buổi 30 hoàn tất. Tiếp theo trình diễn luồng chính và tổng kết kiến trúc/nghiệp vụ, dùng bằng chứng UI/test đã có để tránh giao lại bài hoàn thành.
+
+## 04/12/2026 — viết đầy đủ README bàn giao
+
+- Theo yêu cầu người dùng, cập nhật toàn bộ README: tính năng/kiến trúc, môi trường và license ImageSharp, cấu hình Compose/Gemini, migration/seed, tài khoản Admin local, demo Customer/Admin, API, test/CI, backup và lỗi thường gặp. Sửa thông tin JWT thành cấu hình hiện có 10080 phút; bỏ hướng dẫn lọc test cũ vốn không còn đảm bảo chạy không cần DB.
+- Đã đối chiếu với code và kiểm tra liên kết nội bộ/diff tài liệu. Chỉ sửa README và notes; không sửa backend/frontend, chạy build/test/provider/restore hoặc commit/push. Kết quả 189/189, CI và UI trong README là bằng chứng lịch sử có ngày, không phải lượt chạy mới.
+- Tiếp theo kiểm chứng quy trình README từ môi trường clone/database mới cô lập; chưa xác nhận chạy tái lập toàn bộ hoặc đánh dấu buổi 30 hoàn tất.
+
+## 04/12/2026 — cập nhật phần đầu README cho buổi 30
+
+- Theo yêu cầu viết hộ phần vừa hướng dẫn, đã sửa giới thiệu, công nghệ, bảng tính năng và giới hạn demo ở đầu README. Ghi kết quả 189/189 là bằng chứng lượt trước, không phải lần chạy mới; đánh dấu hướng dẫn bên dưới còn cũ.
+- Chỉ sửa tài liệu, không build/test, sửa code hoặc commit. Tiếp theo cập nhật yêu cầu môi trường và quy trình chạy từ clone mới (gồm license ImageSharp, cấu hình chatbot, seed/tài khoản demo), rồi kiểm chứng quy trình. Chưa đánh dấu buổi 30 hoàn tất.
+
 ## Kết phiên 04/12/2026 — tiếp tục trên PC, buổi 30 demo và bàn giao
 
 - Nhánh ci/shopflow, HEAD 1519b65. Đọc GitHub Actions xác nhận cả hai run 47263999354 và [47264925657](https://github.com/gayta626/ShopFlow/actions/runs/47264925657) success. Suite local 189/189 là lần chạy trước trong ngày. Build mới cuối phiên trên Lenovo: .NET 0 warning/0 error, React pass với cảnh báo đường dẫn chứa #. Không chạy lại suite khi kết phiên.
