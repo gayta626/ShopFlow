@@ -2,6 +2,8 @@
 
 ## 07/12/2026 — chốt Git sau Swagger
 
+- Đã commit và push d3706f3 lên origin/main thành công. GitHub Actions [run47767136739](https://github.com/gayta626/ShopFlow/actions/runs/47767136739) completed/success, cả backend (restore/build/test) và frontend (npm ci/build) đạt. Không suy diễn số test từ trạng thái job vì chưa đọc log số lượng trên CI.
+- Commit tài liệu ghi kết quả này dùng [skip ci] vì không thay code hoặc cấu hình; bằng chứng CI ở trên áp dụng commit code d3706f3. Không đưa .env/license/artifacts/token vào Git.
 - User đã xác nhận rõ “ok commit push đi” cho bản bàn giao lên origin/main. Yêu cầu xác nhận và lần bị chặn trước đó là lịch sử, không còn là phần chờ user.
 - Bản chốt gồm README/ảnh/báo cáo, .env.example, seed Admin và test, dọn WeatherForecast, Swagger UI/Authorize JWT và test OpenAPI. Kiểm chứng gần nhất: full196/196 ngày06/12; 2test Swagger và browser401/403/200 ngày07/12. CI sau push sẽ kiểm tra toàn bộ bản chốt; không ghi kết quả CI khi chưa có.
 
