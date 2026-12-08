@@ -937,7 +937,7 @@
         "id": "day-30-learn",
         "title": "Hiểu bài và chuẩn bị",
         "minutes": 45,
-        "description": "Rà danh sách còn thiếu; chọn phần đủ ổn để demo, dời việc chưa xong có ghi nhận."
+        "description": "Đã rà phần bàn giao theo code/spec; phân biệt demo local đã có với deploy public, thanh toán thật, reviews và báo cáo còn là mở rộng. Đã giải thích vai trò Swagger và bắt đầu tổng kết transaction."
       },
       {
         "id": "day-30-build",
@@ -949,13 +949,13 @@
         "id": "day-30-verify",
         "title": "Kiểm chứng và sửa lỗi",
         "minutes": 75,
-        "description": "06/12: suite mới196/196pass, build backend/Docker/React đạt; DB thử trống áp8migration, seed lặp, login Admin seed và upload ảnh đạt. Chụp/xem trang chủ và catalog desktop/mobile. UI vòng đời đơn và Gemini là bằng chứng lịch sử, chưa chạy lại trong lượt bàn giao."
+        "description": "06/12:196/196test đạt; setup DB trống/seed Admin/upload/ảnh UI đạt. 07/12:2test Swagger và browser401/403/200 đạt; CI run47767136739 success trên code d3706f3. Build cuối phiên backend0warning/error và React đạt; không chạy lại suite/UI/Gemini. Vòng đời đơn và Gemini dùng bằng chứng lịch sử đã phân biệt."
       },
       {
         "id": "day-30-review",
         "title": "Tổng kết",
         "minutes": 30,
-        "description": "Ghi vào notes: đã làm gì, bằng chứng build/test, lỗi còn lại. Tự giải thích phần vừa học và đối chiếu mục tiêu: Demo được luồng chính; README phản ánh đúng trạng thái thực tế."
+        "description": "Đã bàn giao và push d3706f3+d1ee680 cho demo local; còn tự tổng kết concurrency và snapshot giá, review chưa tick. Sau MVP, user chọn mở rộng thanh toán QR thật qua payOS: 07/12 đã có Payment/schema/index, repository/service/SDK/DI và GET payment kiểm thử HTTP đạt; chưa gọi provider thật hoặc hoàn tất luồng nhận tiền. Bước học hiện tại: viết VerifyWebhookAsync(string rawBody) trong PayOsService bằng SDK, rồi đồng bộ Payment/Order atomic, chống webhook lặp, đối soát timeout và race hủy. Tiếp theo mới mở tạo link/kiểm thử tích hợp và giao diện QR. Các tick buổi30 learn/build/verify chỉ xác nhận demo local trước mở rộng, không xác nhận thanh toán thật đã xong. Giữ30buổi/120ID; chi tiết bàn giao mới nhất trong notes.md."
       }
     ]
   }

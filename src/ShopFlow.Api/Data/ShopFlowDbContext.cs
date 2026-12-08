@@ -20,6 +20,7 @@ public class ShopFlowDbContext : DbContext
 
     public DbSet<Order> Orders { get; set; }
     public DbSet<OrderItem> OrderItems { get; set; }
+    public DbSet<Payment> Payments { get; set; }
 
     public DbSet<ProductImage> ProductImages { get; set; }
     public DbSet<ChatQuota> ChatQuotas { get; set; }
@@ -217,6 +218,45 @@ public class ShopFlowDbContext : DbContext
             entity.HasOne(order => order.User)
                   .WithMany()
                   .HasForeignKey(order => order.UserId)
+                  .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<Payment>(entity =>
+        {
+            entity.ToTable("Payments", table =>
+            {
+                table.HasCheckConstraint("CK_Payments_Amount",
+                    "\"Amount\" > 0 AND \"Amount\" = trunc(\"Amount\")");
+                table.HasCheckConstraint("CK_Payments_Currency", "\"Currency\" = 'VND'");
+                table.HasCheckConstraint("CK_Payments_PaymentCode", "\"PaymentCode\" > 0");
+                table.HasCheckConstraint("CK_Payments_Status",
+                    "\"Status\" IN ('Creating', 'Pending', 'Paid', 'Cancelled', 'Expired', 'Failed')");
+            });
+
+            entity.HasKey(payment => payment.Id);
+            entity.Property(payment => payment.PaymentCode).HasColumnType("bigint").IsRequired();
+            entity.Property(payment => payment.Amount).HasPrecision(18, 2).IsRequired();
+            entity.Property(payment => payment.Currency).HasMaxLength(3).IsRequired();
+            entity.Property(payment => payment.Status).HasConversion<string>().HasMaxLength(20).IsRequired();
+            entity.Property(payment => payment.PaymentLinkId).HasMaxLength(100).IsRequired(false);
+            entity.Property(payment => payment.CheckoutUrl).HasMaxLength(2048).IsRequired(false);
+            entity.Property(payment => payment.CreatedAt).HasColumnType("timestamp with time zone").IsRequired();
+            entity.Property(payment => payment.ExpiresAt).HasColumnType("timestamp with time zone").IsRequired(false);
+            entity.Property(payment => payment.PaidAt).HasColumnType("timestamp with time zone").IsRequired(false);
+            entity.Property(payment => payment.RowVersion).IsRowVersion();
+
+            entity.HasIndex(payment => payment.PaymentCode).IsUnique();
+            entity.HasIndex(payment => payment.PaymentLinkId).IsUnique();
+            entity.HasIndex(payment => new { payment.OrderId, payment.CreatedAt });
+            // Chặn hai lần thanh toán đang xử lý cho cùng một đơn, giữ các lần cũ làm lịch sử.
+            entity.HasIndex(payment => payment.OrderId)
+                  .HasDatabaseName("IX_Payments_OneActivePerOrder")
+                  .IsUnique()
+                  .HasFilter("\"Status\" IN ('Creating', 'Pending')");
+
+            entity.HasOne(payment => payment.Order)
+                  .WithMany(order => order.Payments)
+                  .HasForeignKey(payment => payment.OrderId)
                   .OnDelete(DeleteBehavior.Restrict);
         });
 

@@ -15,6 +15,7 @@ using ShopFlow.Api.Infrastructure;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.OpenApi;
+using PayOS;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -112,6 +113,23 @@ builder.Services.AddScoped<ICartRepository, CartRepository>();
 builder.Services.AddScoped<CartService>();
 builder.Services.AddScoped<IOrderRepository, OrderRepository>();
 builder.Services.AddScoped<OrderService>();
+builder.Services.AddScoped<IPaymentRepository, PaymentRepository>();
+builder.Services.AddScoped<PaymentService>();
+builder.Services.AddScoped<PayOsService>();
+builder.Services.AddSingleton<PayOSClient>(services =>
+{
+    var configuration = services.GetRequiredService<IConfiguration>();
+    var clientId = configuration["PAYOS_CLIENT_ID"];
+    var apiKey = configuration["PAYOS_API_KEY"];
+    var checksumKey = configuration["PAYOS_CHECKSUM_KEY"];
+
+    if (string.IsNullOrWhiteSpace(clientId) ||
+        string.IsNullOrWhiteSpace(apiKey) ||
+        string.IsNullOrWhiteSpace(checksumKey))
+        throw new InvalidOperationException("Thiếu cấu hình kết nối payOS.");
+
+    return new PayOSClient(clientId, apiKey, checksumKey);
+});
 builder.Services.AddScoped<IProductImageRepository, ProductImageRepository>();
 builder.Services.AddScoped<IProductImageStorage, LocalProductImageStorage>();
 builder.Services.AddScoped<ProductImageService>();

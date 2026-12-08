@@ -236,6 +236,84 @@ namespace ShopFlow.Api.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ShopFlow.Api.Entities.Payment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<string>("CheckoutUrl")
+                        .HasMaxLength(2048)
+                        .HasColumnType("character varying(2048)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)");
+
+                    b.Property<DateTimeOffset?>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("OrderId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset?>("PaidAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long>("PaymentCode")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("PaymentLinkId")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrderId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_Payments_OneActivePerOrder")
+                        .HasFilter("\"Status\" IN ('Creating', 'Pending')");
+
+                    b.HasIndex("PaymentCode")
+                        .IsUnique();
+
+                    b.HasIndex("PaymentLinkId")
+                        .IsUnique();
+
+                    b.HasIndex("OrderId", "CreatedAt");
+
+                    b.ToTable("Payments", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Payments_Amount", "\"Amount\" > 0 AND \"Amount\" = trunc(\"Amount\")");
+
+                            t.HasCheckConstraint("CK_Payments_Currency", "\"Currency\" = 'VND'");
+
+                            t.HasCheckConstraint("CK_Payments_PaymentCode", "\"PaymentCode\" > 0");
+
+                            t.HasCheckConstraint("CK_Payments_Status", "\"Status\" IN ('Creating', 'Pending', 'Paid', 'Cancelled', 'Expired', 'Failed')");
+                        });
+                });
+
             modelBuilder.Entity("ShopFlow.Api.Entities.Product", b =>
                 {
                     b.Property<int>("Id")
@@ -480,6 +558,17 @@ namespace ShopFlow.Api.Migrations
                     b.Navigation("Product");
                 });
 
+            modelBuilder.Entity("ShopFlow.Api.Entities.Payment", b =>
+                {
+                    b.HasOne("ShopFlow.Api.Entities.Order", "Order")
+                        .WithMany("Payments")
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Order");
+                });
+
             modelBuilder.Entity("ShopFlow.Api.Entities.Product", b =>
                 {
                     b.HasOne("ShopFlow.Api.Entities.Category", "Category")
@@ -515,6 +604,8 @@ namespace ShopFlow.Api.Migrations
             modelBuilder.Entity("ShopFlow.Api.Entities.Order", b =>
                 {
                     b.Navigation("Items");
+
+                    b.Navigation("Payments");
                 });
 
             modelBuilder.Entity("ShopFlow.Api.Entities.Product", b =>

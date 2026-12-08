@@ -22,6 +22,7 @@ public sealed class PurchaseApiHost : IAsyncLifetime
     public HttpClient Client { get; private set; } = null!;
     public Uri? StalledProviderProxy { get; init; }
     public string EnvironmentName { get; init; } = "Testing";
+    public bool UseFakePayOsCredentials { get; init; }
 
     public async Task InitializeAsync()
     {
@@ -46,6 +47,9 @@ public sealed class PurchaseApiHost : IAsyncLifetime
         start.Environment["Jwt__Audience"] = "PurchaseTests";
         start.Environment["Jwt__ExpirationMinutes"] = "10";
         start.Environment["Gemini__ApiKey"] = "";
+        start.Environment["PAYOS_CLIENT_ID"] = UseFakePayOsCredentials ? "test-client" : "";
+        start.Environment["PAYOS_API_KEY"] = UseFakePayOsCredentials ? "test-api-key" : "";
+        start.Environment["PAYOS_CHECKSUM_KEY"] = UseFakePayOsCredentials ? "test-checksum-key" : "";
         if (StalledProviderProxy is not null)
         {
             if (!StalledProviderProxy.IsLoopback || StalledProviderProxy.Scheme != "http")

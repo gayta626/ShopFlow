@@ -13,6 +13,9 @@ services:
       ConnectionStrings__DefaultConnection: 'Host=db;Port=5432;Database="${POSTGRES_DB:?Can dat POSTGRES_DB}";Username="${POSTGRES_USER:?Can dat POSTGRES_USER}";Password="${POSTGRES_PASSWORD:?Can dat POSTGRES_PASSWORD}"'
       Jwt__Key: "${JWT_KEY:?Can dat JWT_KEY}"
       Gemini__ApiKey: "${GEMINI_API_KEY:-}"
+      PAYOS_CLIENT_ID: "${PAYOS_CLIENT_ID:-}"
+      PAYOS_API_KEY: "${PAYOS_API_KEY:-}"
+      PAYOS_CHECKSUM_KEY: "${PAYOS_CHECKSUM_KEY:-}"
       SeedAdmin__Email: "${SEED_ADMIN_EMAIL:-}"
       SeedAdmin__Password: "${SEED_ADMIN_PASSWORD:-}"
       SeedAdmin__FullName: "${SEED_ADMIN_FULL_NAME:-ShopFlow Admin}"

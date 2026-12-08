@@ -1,5 +1,141 @@
 # ShopFlow — Tiến độ và bàn giao
 
+## 08/12/2026 — chuẩn bị chuyển sang laptop
+
+- User yêu cầu commit/push tiến độ payOS để tiếp tục trên laptop; bản này là checkpoint đang triển khai, chưa hoàn tất nhận tiền thật. Build mới trước commit đạt0warning/0error; test HTTP1/1 ngày07/12 là bằng chứng trước đó, không chạy lại suite trong lượt push.
+- Trên laptop: pull main, dotnet restore; cấu hình .env/3 biến PAYOS_* và license local theo README (không nằm trong Git). Database/volume không được chuyển bằng git pull: dùng DB laptop hoặc bản backup phù hợp; đặt ConnectionStrings__DefaultConnection trong cùng terminal EF rồi database update để áp dụng migration còn thiếu. Không xóa volume hoặc tạo lại migration.
+- Tiếp tục từ VerifyWebhookAsync(string rawBody) theo bàn giao bên dưới. Không giao lại schema/repository/GET đã làm. Kết quả push được xác nhận sau khi lệnh hoàn tất.
+
+## Kết phiên 07/12/2026 — mở rộng thanh toán payOS đang triển khai
+
+- Bước bắt đầu phiên sau: user viết VerifyWebhookAsync(string rawBody) trong Services/PayOsService.cs, trả Task<WebhookData>, gọi return await _payOSClient.Webhooks.VerifyAsync(rawBody); namespace PayOS.Models.Webhooks. Đã hướng dẫn nhưng bản trên đĩa cuối phiên CHƯA có hàm này. Không giao lại entity/mapping/repository/GET đã làm.
+- Đã có Payment/PaymentStatus, Order.Payments, DbSet/mapping và hai migration AddPayments/AddUniqueActivePaymentPerOrder. DB chính đã được truy vấn xác nhận schema và partial unique index OrderId cho Creating/Pending ở lượt trước trong phiên. Chưa test insert trùng/concurrency thực tế; không tính đọc schema thành test nghiệp vụ.
+- payOS2.1.1 đã cài; Compose truyền 3 biến PAYOS_* từ .env, .env.example chỉ có tên biến trống; DI PayOSClient/PayOsService/PaymentService/IPaymentRepository đã nối. User có ảnh tài khoản xác thực/MB liên kết/kênh cấp khóa và báo lưu .env; chưa xác minh credentials qua API. Không ghi secrets hoặc thông tin ngân hàng vào tài liệu.
+- CreateForOrderAsync đã có kiểm tra chủ đơn/Pending/tổng tiền nguyên dương trong int, reuse link Pending, chặn Creating/Paid, tạo mã trong miền đã hướng dẫn, lưu Creating trước SDK rồi lưu link/Pending; repository bắt đúng2unique index thành mã nghiệp vụ. Đây chỉ là luồng cơ bản, chưa coi an toàn nhận tiền. GetProviderStatusForOrderAsync chỉ tra cứu/đối chiếu và trả trạng thái, KHÔNG khôi phục Creating hoặc đồng bộ Paid.
+- GET /api/orders/{orderId:int}/payment đã nối Customer/sub và service kiểm tra sở hữu. Test mới trước lượt kết phiên PaymentReadHttpTests đạt1/1 với nhiều assertions HTTP401/403/404/200, DTO/latest và trạng thái giữ nguyên; fixture DBtest5434/khóa giả đã dọn. Không gọi payOS thật. Không tính test đó là lần chạy lại cuối phiên.
+- Build mới cuối phiên dotnet build ShopFlow.slnx --no-restore ngoài sandbox:0warning/0error. Không chạy lại suite, React build/UI, truy vấn DB, payOS, hoặc rebuild API Docker chính trong lượt kết phiên. Chỉ sửa notes/learning-plan; không sửa production, commit hoặc push. Code thanh toán còn local, git có modified/untracked như phiên làm việc.
+- Việc còn lại theo thứ tự: xác minh webhook raw body; thiết kế cập nhật Payment/Order atomic và chống thông báo lặp; xử lý đối soát Creating/timeout, mismatch/partial payment, race hủy và tiền đến muộn; tách Paid demo/hủy Paid khỏi tiền thật; cấu hình URL/expiry/HTTPS webhook và endpoint tạo link; kiểm thử DB/HTTP/provider có kiểm soát; frontend QR và trạng thái kết quả. Chưa đăng ký webhook public, tạo link thật, nhận tiền hoặc hoàn tiền; chưa mở POST tạo thanh toán.
+- learning-plan giữ30buổi/120ID duy nhất, cập nhật day-30-review với tiến độ mở rộng và bước học hiện tại; các tick learn/build/verify buổi30 chỉ xác nhận MVP local cũ. PersonalProgress localhost8091 đã đọc lại đúng nội dung mới, ngày29–30 learn/build/verify vẫn true với timestamp cũ, review false; không có mục mới đủ điều kiện tick thêm. Không đổi server/index/mount/volume hoặc rebuild tracker. Hướng dẫn tiếp theo theo tiến độ payOS, không quay lại bài MVP vì checklist review chưa tick.
+
+## 07/12/2026 — kiểm thử HTTP đọc thanh toán đạt
+
+- Thêm PaymentReadHttpTests, chạy mới đạt 1/1 test (payment-read-http.trx): HTTP401 thiếu token/sub0,403 Admin,404 đơn không tồn tại/chưa Payment/khác chủ,200 đúng chủ lấy Payment mới nhất khi CreatedAt trùng (Id giảm dần), dữ liệu DTO/ExpiresAt đúng và không đổi Order/Payment.
+- Testhost loopback dùng PostgreSQL riêng5434, migrate DBtest, seed fixture và dọn Payments trước các bản ghi phụ thuộc. PurchaseApiHost thêm tùy chọn khóa payOS giả và xóa khóa payOS thừa kế khi không bật; không dùng secret thật hoặc gọi provider. Build API/test thành công trong lần test; không chạy lại full suite hoặc rebuild API chính. Không sửa production để vượt test.
+- Endpoint đọc đã có kiểm chứng HTTP trong phạm vi trên; chưa kiểm chứng tạo link/webhook/timeout/race thanh toán-hủy. Bước học tiếp: PayOsService xác minh webhook raw body, rồi xử lý kết quả thanh toán atomic trước mở endpoint thanh toán thật.
+
+## 07/12/2026 — sửa PaymentsController
+
+- Theo yêu cầu làm hộ, chuyển ApiController/Route/Authorize lên class, sửa route api/orders/{orderId:int}/payment, thêm namespace ShopFlow.Api.Controllers và dùng biến sub trong TryParse. Giữ kiểm tra userId>0, service kiểm tra chủ đơn, null→404 và response→200.
+- Build mới đạt 0 warning/0 error. Chưa test HTTP/quyền sở hữu, rebuild API Docker hoặc gọi payOS thật; kết quả build không xác nhận endpoint hoạt động runtime. Không commit.
+
+## 07/12/2026 — DI PayOsService và check PaymentsController
+
+- Theo yêu cầu, thêm AddScoped<PayOsService> trong Program.cs. Chỉ kiểm tra controller, không sửa hộ: đọc sub bằng TryParse/kiểm tra userId>0 và truyền (orderId,userId) đúng; service kiểm tra quyền sở hữu trước đọc Payment.
+- Build mới thất bại 3 lỗi CS0592 vì ApiController/Route/Authorize đặt trên field thay vì class. Route còn sai {orderId:id}/paymeny, cần {orderId:int}/payment. Biến sub đang dư, thiếu namespace theo cấu trúc repo (không phải nguyên nhân build lỗi). Chưa test HTTP hoặc gọi payOS.
+
+## 07/12/2026 — thêm GetProviderStatusForOrderAsync
+
+- Theo yêu cầu viết hộ, hoàn thiện hàm đang khai báo dở trong PaymentService: kiểm tra đơn theo user trước, trả null nếu thiếu đơn/payment; tra cứu provider theo PaymentCode đã lưu, đối chiếu OrderCode/Amount và Id với PaymentLinkId khi khác null; sai thì OrderRuleException PAYMENT_DATA_MISMATCH, đúng thì trả Status.ToString(). Không lưu DB hoặc đổi Order/Paid, lỗi provider truyền ra.
+- Build mới đạt 0 warning/0 error. Chưa test HTTP/nghiệp vụ hoặc gọi payOS thật. Đây mới là đọc/đối chiếu, chưa hoàn tất khôi phục Creating, đồng bộ trạng thái atomic, webhook hoặc race hủy. Không commit.
+
+## 07/12/2026 — kiểm tra hàm tra cứu payOS
+
+- User đã viết GetPaymentLinkAsync(long) với return await PaymentRequests.GetAsync(paymentCode). Đọc code và build mới đạt 0 warning/0 error; chưa gọi provider. Xác nhận service hiện đã sinh mã đúng miền và lưu Creating trước gọi SDK.
+- Bước học tiếp là đọc/đối chiếu trạng thái provider qua PaymentService theo quyền chủ đơn: mã thanh toán, số tiền, Id link nếu đã lưu. Trước mắt chỉ trả trạng thái, chưa tự đổi Paid hoặc coi cơ chế khôi phục Creating đã hoàn tất. Cần bước cập nhật atomic/đối soát, race hủy, webhook và DI PayOsService trước endpoint thật.
+
+## 07/12/2026 — hoàn thiện bộ lọc unique violation PaymentRepository
+
+- User đã viết catch cho IX_Payments_OneActivePerOrder và tự sửa phép so sánh SqlState thành == trong lúc trợ lý đọc. Trợ lý đọc lại bản mới và chỉ bổ sung catch IX_Payments_PaymentCode theo yêu cầu; cả hai chỉ bắt DbUpdateException có InnerException PostgresException/UniqueViolation và đúng index, ném OrderRuleException PAYMENT_PROCESSING hoặc PAYMENT_CODE_CONFLICT. Các lỗi khác truyền ra.
+- Build mới đạt 0 warning/0 error. Chưa chạy test DB/concurrency hoặc gọi payOS; chưa có endpoint chuyển các lỗi này thành HTTP409. Chưa xử lý timeout/đối soát/race hủy/webhook. Không commit.
+
+## 07/12/2026 — sửa sinh mã và lưu Creating
+
+- Theo yêu cầu làm hộ hai dòng, PaymentCode dùng Random.Shared.NextInt64(1, 9_000_000_000_000_000); thêm await SaveChangeAsync ngay sau Add và trước gọi PayOsService. Khi lần lưu đầu lỗi, luồng không đi đến SDK.
+- Build mới đạt 0 warning/0 error. Chưa chạy test nghiệp vụ hoặc gọi payOS. Chưa triển khai bắt unique conflict, đối soát timeout/race hủy hay webhook; không coi luồng thanh toán thật đã hoàn tất. Không commit.
+
+## 07/12/2026 — lưu kết quả tạo link payOS
+
+- Kiểm tra tiếp khi user hỏi bước sau: bản trên đĩa vẫn NextInt64() và chưa SaveChangeAsync giữa Add và gọi SDK. Build mới vẫn đạt 0 warning/0 error, nhưng chưa đảm bảo lưu Creating trước gọi cổng. Nhắc user sửa/lưu hai dòng này trước phần xử lý unique conflict. Không sửa production ở lượt kiểm tra.
+
+- Theo yêu cầu làm hộ đúng phần cuối CreateForOrderAsync: gán PaymentLinkId/CheckoutUrl từ SDK response, chuyển Pending, await SaveChangeAsync và map trả PaymentResponse. Build mới đạt 0 warning/0 error; chưa test hoặc gọi payOS.
+- Code vẫn chưa lưu Creating trước khi gọi SDK (Add chỉ track); PaymentCode còn Random.Shared.NextInt64() không giới hạn miền đã hướng dẫn. Đây là các việc user cần hoàn thiện, không coi luồng tạo thanh toán an toàn/hoàn tất. Chưa DI PayOsService, chưa xử lý race/timeout/đối soát/webhook, chưa mở endpoint.
+
+## 07/12/2026 — sửa hộ kiểm tra Order trong CreateForOrderAsync
+
+- Theo yêu cầu làm hộ phần vừa chỉ ra, đổi sang repository.GetOrderForUserAsync, so OrderStatus.Pending, kiểm tra TotalAmount nguyên dương và <=int.MaxValue. Đổi phép gán Amount của Payment mới sang order.TotalAmount để khớp kiểu Order.
+- User đã tự thêm inject PayOsService, tạo Payment/Add/gọi SDK. Phần còn lại đang dở: NextInt64 chưa giới hạn miền đã hướng dẫn; chưa await SaveChangeAsync trước gọi cổng; chưa lưu response/chuyển Pending/return. Không sửa hộ các bước đó. Chưa build do hàm thiếu return, chưa gọi payOS hoặc chạy test.
+
+## 07/12/2026 — viết hộ phần 3 của CreateForOrderAsync
+
+- Theo yêu cầu chỉ làm phần kiểm tra Payment gần nhất, thay switch đang dở bằng truy vấn GetLatestForOrderAsync và switch PaymentStatus: Creating chặn PAYMENT_PROCESSING; Pending thiếu URL/hết hạn chặn PAYMENT_RECONCILIATION_REQUIRED, còn dùng được thì map trả link cũ; Paid chặn PAYMENT_ALREADY_PAID; null/Failed/Cancelled/Expired đi tiếp; enum lạ chặn. Không ghi DB/gọi cổng.
+- Phần 2 user đang gọi GetForOrderAsync trả PaymentResponse thay vì repository lấy Order; cần user đổi sang GetOrderForUserAsync, so OrderStatus.Pending và kiểm tra TotalAmount >0/nguyên/<=int.MaxValue. Chưa sửa hộ phần này.
+- Phần 4–5 chưa viết, cuối hàm còn TODO và thiếu return nên chưa build; không coi code hiện tại build được. Không chạy test hoặc gọi payOS. Khi có Payment đã Failed/Cancelled/Expired, việc tạo mới chỉ an toàn nếu trạng thái đó đã được xác nhận đáng tin cậy; đối soát/race hủy vẫn cần hoàn thiện trước mở endpoint.
+
+## 07/12/2026 — unique index Payment đang xử lý
+
+- Sau user báo đã xong, truy vấn chỉ đọc DB chính xác nhận lịch sử có 20261207140525_AddUniqueActivePaymentPerOrder và pg_indexes có IX_Payments_OneActivePerOrder unique trên OrderId, filter đúng Creating/Pending. Đã xác nhận schema thực tế; chưa chạy tình huống insert trùng/concurrency. Bước tiếp theo là hàm điều phối tạo thanh toán trong PaymentService (mã thanh toán, reuse, lưu Creating trước khi gọi cổng, xử lý timeout/race).
+
+- Theo yêu cầu làm hộ, thêm unique index OrderId tên IX_Payments_OneActivePerOrder với filter Status IN ('Creating', 'Pending'); tạo migration 20261207140525_AddUniqueActivePaymentPerOrder. Up chỉ tạo index, Down chỉ xóa index, không sửa dữ liệu.
+- EF build và sinh SQL từ AddPayments đến migration mới thành công; SQL đúng CREATE UNIQUE INDEX có WHERE. git diff --check không có lỗi whitespace (còn cảnh báo LF/CRLF .env.example). Dùng connection string giả cho design-time, không đọc secret hoặc kết nối DB.
+- Chưa áp dụng migration vào database, chưa test constraint/concurrency thực tế. Cảnh báo EF tools10.0.14/runtime10.0.15 còn hiện. Không sửa service nghiệp vụ, không gọi payOS/commit. Bước tiếp theo áp dụng migration rồi kiểm chứng index trước điều phối tạo link.
+
+## 07/12/2026 — check PayOsService
+
+- Check lại sau sửa: đã return await PaymentRequests.CreateAsync(requestLink), đúng luồng chờ/trả kết quả. Build mới đạt 0 warning/0 error. Không sửa code, chưa gọi provider hoặc kiểm chứng credentials/giao dịch; lỗi build bên dưới là lịch sử. Tiếp theo nối DI PayOsService và điều phối tạo Payment/link trong PaymentService, cần xử lý chống tạo lặp/race và timeout trước khi mở endpoint thật.
+
+- User đã viết constructor nhận PayOSClient và map CreatePaymentLinkRequest đúng các đầu vào. Lời gọi CreateAsync cuối hàm chưa await và chưa return kết quả.
+- Build mới thất bại: CS4014 (bỏ Task) và CS0161 (thiếu return), 1 warning/1 error. Hướng dẫn chờ SDK và trả CreatePaymentLinkResponse về caller. Chưa sửa hộ, chưa gọi payOS. PayOsService chưa đăng ký DI hoặc nối PaymentService.
+
+## 07/12/2026 — SDK payOS và cấu hình DI
+
+- Xác nhận user đã cài payOS 2.1.1. Trợ lý nối PAYOS_CLIENT_ID/API_KEY/CHECKSUM_KEY từ .env qua Compose api, thêm biến trống vào .env.example; đăng ký IPaymentRepository/PaymentService scoped và PayOSClient singleton factory đọc IConfiguration, kiểm tra thiếu khóa bằng lỗi chung khi resolve. Không đọc/in giá trị secrets.
+- Build mới đạt 0 warning/0 error; docker compose config --quiet đạt. Chưa rebuild container, resolve client bằng khóa thật, gọi payOS hoặc chạy test nghiệp vụ. SDK cài có namespace model PayOS.Models.V2.PaymentRequests (đối chiếu XML package).
+- Tiếp theo user viết PayOsService nhận PayOSClient, hàm tạo link từ paymentCode/số tiền nguyên VND/returnUrl/cancelUrl do backend cung cấp. Đây là adapter gọi cổng, chưa phải service điều phối Order/Payment hoặc endpoint thu tiền hoàn chỉnh.
+
+## 07/12/2026 — check PaymentService đọc trạng thái
+
+- Theo yêu cầu sửa hộ, đã đổi DTO và phép gán sang ExpiresAt. Build mới sau sửa đạt 0 warning/0 error. Đã kiểm tra csproj chưa có payOS; hướng dẫn cài SDK payOS 2.1.1 theo NuGet/tài liệu chính thức để tạo link và xác minh webhook. Chưa cài package, nối cấu hình/DI hoặc gọi API payOS trong lượt này.
+
+- Đọc PaymentResponse/GetForOrderAsync: kiểm tra đơn thuộc user trước khi đọc Payment mới nhất, null khi thiếu đơn/payment, map đầy đủ và Status.ToString đúng luồng hướng dẫn. DTO đang đặt ExpireAt thay vì ExpiresAt; cần đồng bộ tên DTO và phép gán để hợp đồng API nhất quán với entity.
+- Build mới đạt 0 warning/0 error. Không sửa code, chưa chạy test nghiệp vụ/HTTP hoặc gọi payOS trong lượt check này.
+
+## 07/12/2026 — check PaymentRepository
+
+- Check tiếp: interface đã đổi Task<int>, khớp implementation; build mới đạt 0 warning/0 error. Chưa test lưu DB. Bước học tiếp: PaymentResponse và PaymentService.GetForOrderAsync đọc trạng thái thanh toán theo đơn/chủ sở hữu; đây là phần chuẩn bị để UI xem lại kết quả, chưa tạo link payOS.
+
+- Check lại: implementation SaveChangeAsync đã đúng async Task<int>/return await, nhưng interface trên đĩa vẫn void. Build mới thất bại CS0738 (1 error/0 warning); cần đồng bộ interface thành Task<int>. Không sửa code hộ.
+
+- Đã đọc IPaymentRepository/PaymentRepository user lưu và build mới ngoài sandbox: 0 warning/0 error. Không sửa code, chưa chạy test nghiệp vụ.
+- Ba truy vấn đúng phạm vi hướng dẫn: lọc đơn theo chủ sở hữu, lấy Payment mới nhất CreatedAt/Id giảm dần, tìm PaymentCode kèm Order; giữ tracking. Add đã thêm entity.
+- Còn lỗi SaveChangeAsync: interface và implementation trả void, gọi SaveChangesAsync nhưng bỏ Task. Cần đổi thành Task<int> và return Task hoặc await/trả kết quả để service chờ lưu và nhận lỗi. Build pass không chứng minh lưu thành công. Include User ở truy vấn đơn không cần thiết; using UserSecrets dư.
+
+## 07/12/2026 — DbSet và mapping Payment
+
+- User báo database update thành công sau đặt connection string. Trợ lý truy vấn chỉ đọc PostgreSQL chính qua Docker: lịch sử có 20261207112502_AddPayments; bảng Payments có 11 cột thường, PK/FK Restrict, 4 check constraints và 4 index đúng migration. Không ghi dữ liệu, chưa test nghiệp vụ hoặc gọi payOS. Tiếp theo hướng dẫn repository cho tạo/đọc lần thanh toán.
+
+- User chạy EF tạo AddPayments thành công (output build succeeded; cảnh báo tools10.0.14/runtime10.0.15). Trợ lý đã đọc migration và snapshot: Up chỉ tạo Payments với constraints/FK/index đúng mapping, Down xóa Payments; chưa có bằng chứng áp dụng DB hoặc test constraint. Tiếp theo database update trong PowerShell có connection string host localhost:5433.
+
+- Cập nhật tiếp: user đã lưu Currency="VND" và thời điểm tạo UTC. Theo yêu cầu đồng bộ tên, trợ lý đổi CreatAt→CreatedAt, ExpireAt→ExpiresAt trong Payment và mapping/index. Build mới sau đổi tên đạt 0 warning/0 error. Chưa có migration AddPayments, chưa cập nhật DB; mô tả tên cũ bên dưới là lịch sử.
+
+- User đã viết Payment/PaymentStatus và Order.Payments. Theo yêu cầu làm hộ riêng DbSet/mapping, trợ lý thêm Payments và cấu hình bảng: Amount numeric(18,2) nguyên dương, Currency chỉ VND, PaymentCode bigint dương/unique, PaymentLinkId nullable/unique, Status string/check 6 giá trị, giới hạn chuỗi, timestamp with time zone, RowVersion, index OrderId/CreatAt và FK Restrict đến Order.Payments.
+- Giữ tên thuộc tính user đang viết CreatAt/ExpireAt; chưa đổi entity. Currency hiện mặc định string.Empty, CreatAt chưa khởi tạo UTC; cần user hoàn thiện trước khi dùng tạo thanh toán.
+- Build mới ngoài sandbox đạt 0 warning/0 error; lượt sandbox bị hủy compiler. Chưa tạo migration, cập nhật schema hoặc chạy test DB/nghiệp vụ thanh toán. Chưa nối credentials/SDK/service, không commit.
+
+## 07/12/2026 — chọn payOS cho thanh toán thật
+
+- User muốn nhận tiền thật và đồng ý làm theo payOS, trước mắt theo hướng QR chuyển khoản đã giải thích. Thanh toán thẻ trong backlog chưa được triển khai hoặc coi là hoàn thành.
+- Qua ảnh: hồ sơ payOS đã xác thực, MB đã liên kết, kênh đã đến màn cấp Client ID/API Key/Checksum Key (giá trị được che). User báo đã làm xong sau hướng dẫn lưu ba biến PAYOS_* vào .env; chưa kiểm tra file hoặc xác minh credentials. Dashboard hiển thị hạn mức 100 giao dịch, chưa xác nhận gói bổ sung. Không ghi số tài khoản hoặc secrets.
+- Đã giải thích điểm chung/khác payOS–VNPAY. Tiếp theo hướng dẫn mô hình Payment gắn Order; chưa có webhook HTTPS public được xác nhận. Đọc code hiện tại chưa có entity/service Payment hoặc PayOs; Order hiện có trạng thái và RowVersion cho luồng demo.
+- Chưa sửa code, cài SDK, tạo migration, gọi giao dịch hoặc kiểm thử thanh toán. Backend vẫn do user tự viết trừ khi nhờ làm hộ. Cần thiết kế Payment riêng, xác minh webhook, chống xử lý lặp, đối soát và race hủy/hoàn kho trước khi bật luồng nhận tiền.
+
+## Kết phiên 07/12/2026 — bản demo local đã bàn giao
+
+- Code đã lưu và push: main tại d1ee680, commit chức năng d3706f3; CI run47767136739 success cho backend/frontend. Trước cập nhật tài liệu kết phiên Git sạch. Không sửa production hoặc tự commit/push thêm trong lượt kết phiên; notes và learning-plan cập nhật cuối phiên còn local.
+- Build mới cuối phiên: dotnet build ShopFlow.slnx --no-restore ngoài sandbox đạt0warning/0error (lượt trong sandbox không có chẩn đoán); npm run build đạt, còn cảnh báo đường dẫn chứa#. Không chạy lại suite, UI, DB migration, backup hoặc Gemini. Full196/196 ngày06/12, 2test Swagger/browser401/403/200 và CI ngày07/12 là bằng chứng các lượt trước, không tính thành lần chạy mới cuối phiên.
+- Đã cập nhật learning-plan, giữ30buổi/120ID. PersonalProgress hiện hữu localhost8091 đã tick learn/build/verify buổi29 và30, đọc lại xác nhận true; giữ toàn bộ timestamp mục hoàn thành trước đó. Review buổi29/30 vẫn false; không đổi mount read-only, volume progress-data, không rebuild tracker. Lượt đầu ghi bị bộ duyệt hết hạn mức nên chưa thực thi; sau user nhắn tiếp đã hoàn tất.
+- ShopFlow đủ chức năng cốt lõi cho demo local/portfolio: mua hàng/quản trị/chatbot, Swagger JWT, README/ảnh/seed Admin, Docker/backup/CI. Chưa phải vận hành thương mại: thanh toán mô phỏng, chưa deploy public/HTTPS/giao hàng thật; reviews và báo cáo là mở rộng. Không giao lại các phần đã kiểm chứng.
+- Phần học: user đã trả lời một phần lý do transaction; đã giải thích commit/rollback và chỉnh hiểu nhầm giỏ còn hàng đồng nghĩa mua vượt tồn. Chưa tự tổng kết concurrency/RowVersion và snapshot giá, chưa tick review. Phiên sau tùy mục tiêu user: deploy demo online hoặc quay video demo; chưa được giao triển khai hai việc này. Có thể tiếp tục tổng kết kiến thức khi user muốn, không coi đó là chức năng sản phẩm còn thiếu.
+
 ## 07/12/2026 — chốt Git sau Swagger
 
 - Đã commit và push d3706f3 lên origin/main thành công. GitHub Actions [run47767136739](https://github.com/gayta626/ShopFlow/actions/runs/47767136739) completed/success, cả backend (restore/build/test) và frontend (npm ci/build) đạt. Không suy diễn số test từ trạng thái job vì chưa đọc log số lượng trên CI.
