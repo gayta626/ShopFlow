@@ -1,5 +1,10 @@
 # ShopFlow — Tiến độ và bàn giao
 
+## 08/12/2026 — đã push checkpoint payOS để chuyển laptop
+
+- Đã tạo commit 4a86a7e (23 file) chứa tiến độ payOS, migration/test và bàn giao laptop. Build mới đạt0warning/0error; kiểm tra staged không có .env/license/artifacts hoặc literal secrets từ .env. Không chạy lại suite.
+- Sau khi user xác nhận rõ payload/đích bằng “ok push di”, git push origin main thành công: origin/main từ d1ee680 lên 4a86a7e. Lần chặn auto-review trước đó đã được giải quyết, không còn chờ xác nhận. Chưa kiểm tra kết quả CI trên GitHub; build local đạt là bằng chứng trước push. Commit tài liệu tiếp theo chỉ ghi kết quả bàn giao này.
+
 ## 08/12/2026 — chuẩn bị chuyển sang laptop
 
 - User yêu cầu commit/push tiến độ payOS để tiếp tục trên laptop; bản này là checkpoint đang triển khai, chưa hoàn tất nhận tiền thật. Build mới trước commit đạt0warning/0error; test HTTP1/1 ngày07/12 là bằng chứng trước đó, không chạy lại suite trong lượt push.
