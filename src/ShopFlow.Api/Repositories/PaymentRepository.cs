@@ -16,6 +16,14 @@ public class PaymentRepository : IPaymentRepository
         _db = db;
     }
 
+    public Task<Microsoft.EntityFrameworkCore.Storage.IDbContextTransaction> BeginTransactionAsync() =>
+        _db.Database.BeginTransactionAsync();
+
+    public Task<Order?> GetOrderForPaymentUpdateAsync(int orderId, int userId) =>
+        _db.Orders.FromSqlInterpolated(
+            $"""SELECT o.*, o.xmin FROM "Orders" AS o WHERE o."Id" = {orderId} AND o."UserId" = {userId} FOR UPDATE""")
+            .AsNoTracking().SingleOrDefaultAsync();
+
     public async Task<Order?> GetOrderForUserAsync(int orderId, int userId)
     {
         var order = await _db.Orders.Where(order => order.Id == orderId)
@@ -82,5 +90,16 @@ public class PaymentRepository : IPaymentRepository
                 "PAYMENT_CODE_CONFLICT",
                 "Mã thanh toán bị trùng. Vui lòng thử lại.");
         }
+    }
+
+    public async Task<Payment?> GetByPaymentCodeNoTrackingAsync(long paymentCode)
+    {
+        var payment = await _db.Payments.AsNoTracking()
+            .Include(p => p.Order)
+            .Where(p => p.PaymentCode == paymentCode)
+            .FirstOrDefaultAsync();
+
+        if (payment == null) return null;
+        return payment;
     }
 }

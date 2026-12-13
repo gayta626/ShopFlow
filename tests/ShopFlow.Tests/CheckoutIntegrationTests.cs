@@ -275,6 +275,8 @@ public class CheckoutIntegrationTests
             return _inner.GetOrderForUpdateAsync(orderId, userId);
         }
 
+        public Task<bool> LockAndCheckUnresolvedPaymentAsync(int orderId) => _inner.LockAndCheckUnresolvedPaymentAsync(orderId);
+
         public Task<Order?> GetOrderForAdminUpdateAsync(int orderId)
         {
             return _inner.GetOrderForAdminUpdateAsync(orderId);

@@ -955,7 +955,7 @@
         "id": "day-30-review",
         "title": "Tổng kết",
         "minutes": 30,
-        "description": "Đã bàn giao và push d3706f3+d1ee680 cho demo local; còn tự tổng kết concurrency và snapshot giá, review chưa tick. Sau MVP, user chọn mở rộng thanh toán QR thật qua payOS: 07/12 đã có Payment/schema/index, repository/service/SDK/DI và GET payment kiểm thử HTTP đạt; chưa gọi provider thật hoặc hoàn tất luồng nhận tiền. Bước học hiện tại: viết VerifyWebhookAsync(string rawBody) trong PayOsService bằng SDK, rồi đồng bộ Payment/Order atomic, chống webhook lặp, đối soát timeout và race hủy. Tiếp theo mới mở tạo link/kiểm thử tích hợp và giao diện QR. Các tick buổi30 learn/build/verify chỉ xác nhận demo local trước mở rộng, không xác nhận thanh toán thật đã xong. Giữ30buổi/120ID; chi tiết bàn giao mới nhất trong notes.md."
+        "description": "MVP local đã bàn giao. Còn tự tổng kết concurrency và snapshot giá. Ngày 13/12, phần mở rộng payOS đã có webhook, khôi phục link Creating và khóa đơn khi hủy đồng thời với tạo link. 27/27 test chọn lọc đạt với PostgreSQL test và payOS giả lập. Admin không còn xác nhận Paid thủ công. Tiếp theo đối soát link hết hạn hoặc bị hủy, xác minh số tiền trước khi cho hủy đơn hay tạo lại. Còn POST tạo link, URL/expiry, webhook HTTPS và giao diện QR. Các tick trước đây chỉ xác nhận MVP local."
       }
     ]
   }

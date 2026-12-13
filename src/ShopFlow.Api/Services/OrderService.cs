@@ -201,6 +201,7 @@ public class OrderService
             if (order == null) return null;
             if (order.Status != OrderStatus.Cancelled)
             {
+                await EnsureCancellationAllowedAsync(orderId);
                 if (order.Status != OrderStatus.Pending)
                 {
                     throw new OrderRuleException(
@@ -246,6 +247,12 @@ public class OrderService
         }
     }
 
+    private async Task EnsureCancellationAllowedAsync(int orderId)
+    {
+        if (await _orderRepository.LockAndCheckUnresolvedPaymentAsync(orderId))
+            throw new OrderRuleException("PAYMENT_RECONCILIATION_REQUIRED", "Cần đối soát thanh toán trước khi hủy đơn.");
+    }
+
     public async Task<OrderResponse?> UpdateStatusForAdminAsync(int orderId, UpdateOrderStatusRequest request)
     {
         if (!request.Status.HasValue || !Enum.IsDefined(request.Status.Value))
@@ -258,12 +265,15 @@ public class OrderService
             var order = await _orderRepository.GetOrderForAdminUpdateAsync(orderId);
             if (order == null) return null;
 
+            if (newStatus == OrderStatus.Paid)
+                throw new OrderRuleException("MANUAL_PAYMENT_NOT_ALLOWED", "Đơn hàng chỉ được ghi nhận đã thanh toán sau khi payOS xác nhận.");
+
             // Gửi lại trạng thái hiện tại không đổi timestamp hoặc hoàn kho thêm.
             if (order.Status != newStatus)
             {
                 var canTransition =
                     (order.Status == OrderStatus.Pending &&
-                        (newStatus == OrderStatus.Paid || newStatus == OrderStatus.Cancelled)) ||
+                        newStatus == OrderStatus.Cancelled) ||
                     (order.Status == OrderStatus.Paid &&
                         (newStatus == OrderStatus.Shipped || newStatus == OrderStatus.Cancelled));
 
@@ -272,13 +282,12 @@ public class OrderService
                         "INVALID_ORDER_STATUS",
                         "Admin không được chuyển đơn sang trạng thái này.");
 
+                if (newStatus == OrderStatus.Cancelled)
+                    await EnsureCancellationAllowedAsync(orderId);
                 order.Status = newStatus;
                 var now = DateTimeOffset.UtcNow;
                 switch (newStatus)
                 {
-                    case OrderStatus.Paid:
-                        order.PaidAt = now;
-                        break;
                     case OrderStatus.Shipped:
                         order.ShippedAt = now;
                         break;

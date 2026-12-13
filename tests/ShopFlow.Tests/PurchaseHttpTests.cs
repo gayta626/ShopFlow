@@ -213,9 +213,18 @@ public class PurchaseHttpTests(PurchaseApiHost host) : IClassFixture<PurchaseApi
         Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
         using var premature = await host.Send(HttpMethod.Post, $"/api/orders/{id}/complete", owner);
         Assert.Equal(HttpStatusCode.Conflict, premature.StatusCode);
-        foreach (var status in new[] { "Paid", "Shipped" })
+        using var manual = await host.Send(HttpMethod.Put, $"/api/admin/orders/{id}/status", admin, new { status = "Paid" });
+        Assert.Equal(HttpStatusCode.Conflict, manual.StatusCode);
+        // Seed an already paid order for the shipping and delivery assertions.
+        await using (var seed = data.Open())
         {
-            using var updated = await host.Send(HttpMethod.Put, $"/api/admin/orders/{id}/status", admin, new { status });
+            var paid = await seed.Orders.SingleAsync(o => o.Id == id);
+            paid.Status = OrderStatus.Paid;
+            paid.PaidAt = DateTimeOffset.UtcNow;
+            await seed.SaveChangesAsync();
+        }
+        {
+            using var updated = await host.Send(HttpMethod.Put, $"/api/admin/orders/{id}/status", admin, new { status = "Shipped" });
             Assert.Equal(HttpStatusCode.OK, updated.StatusCode);
         }
         using var adminComplete = await host.Send(HttpMethod.Put, $"/api/admin/orders/{id}/status", admin, new { status = "Completed" });

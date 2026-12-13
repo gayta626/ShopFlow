@@ -1,5 +1,6 @@
 
 
+using Microsoft.EntityFrameworkCore;
 using PayOS.Models.V2.PaymentRequests;
 using ShopFlow.Api.Dtos.Payments;
 using ShopFlow.Api.Entities;
@@ -41,7 +42,8 @@ public class PaymentService
 
     public async Task<PaymentResponse?> CreateForOrderAsync(int orderId, int userId, string returnUrl, string cancelUrl)
     {
-        var order = await _paymentRepository.GetOrderForUserAsync(orderId, userId);
+        await using var transaction = await _paymentRepository.BeginTransactionAsync();
+        var order = await _paymentRepository.GetOrderForPaymentUpdateAsync(orderId, userId);
         if (order == null) return null;
         if (order.Status != OrderStatus.Pending)
             throw new OrderRuleException("INVALID_ORDER_STATUS", "Chỉ được thanh toán đơn đang chờ xử lý.");
@@ -55,8 +57,14 @@ public class PaymentService
             switch (latestPayment.Status)
             {
                 case PaymentStatus.Creating:
-                    throw new OrderRuleException(
-                        "PAYMENT_PROCESSING", "Thanh toán đang được xử lý. Vui lòng thử lại sau.");
+                    await transaction.CommitAsync();
+                    var link = await GetMatchingLinkAsync(latestPayment);
+                    if (latestPayment.Amount != order.TotalAmount || link.Status != PaymentLinkStatus.Pending ||
+                        link.AmountPaid != 0 || link.AmountRemaining != link.Amount ||
+                        latestPayment.ExpiresAt <= DateTimeOffset.UtcNow || !Guid.TryParseExact(link.Id, "N", out _))
+                        throw new OrderRuleException("PAYMENT_RECONCILIATION_REQUIRED", "Cần đối soát link thanh toán.");
+
+                    return await SavePendingLinkAsync(latestPayment, link.Id, $"https://pay.payos.vn/web/{link.Id}");
 
                 case PaymentStatus.Pending:
                     // Chưa xác minh với payOS thì không tạo lần mới chỉ vì link đã hết hạn ở local.
@@ -104,11 +112,30 @@ public class PaymentService
 
         _paymentRepository.Add(payment);
         await _paymentRepository.SaveChangeAsync();
+        await transaction.CommitAsync();
         var paymentLink = await _payOsService.CreatePaymentLinkAsync(payment.PaymentCode, (int)payment.Amount, returnUrl, cancelUrl);
-        payment.PaymentLinkId = paymentLink.PaymentLinkId;
-        payment.CheckoutUrl = paymentLink.CheckoutUrl;
+        return await SavePendingLinkAsync(payment, paymentLink.PaymentLinkId, paymentLink.CheckoutUrl);
+    }
+
+    private async Task<PaymentResponse> SavePendingLinkAsync(Payment payment, string linkId, string checkoutUrl)
+    {
+        payment.PaymentLinkId = linkId;
+        payment.CheckoutUrl = checkoutUrl;
         payment.Status = PaymentStatus.Pending;
-        await _paymentRepository.SaveChangeAsync();
+        try
+        {
+            await _paymentRepository.SaveChangeAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            // Một request khác có thể vừa lưu cùng link hoặc webhook đã ghi nhận tiền.
+            var stored = await _paymentRepository.GetByPaymentCodeNoTrackingAsync(payment.PaymentCode);
+            if (stored?.Status != PaymentStatus.Pending || stored.Order.Status != OrderStatus.Pending ||
+                stored.PaymentLinkId != linkId || stored.Amount != payment.Amount ||
+                string.IsNullOrWhiteSpace(stored.CheckoutUrl) || stored.ExpiresAt <= DateTimeOffset.UtcNow)
+                throw new OrderRuleException("PAYMENT_RECONCILIATION_REQUIRED", "Trạng thái thanh toán đã thay đổi.");
+            payment = stored;
+        }
 
         return new PaymentResponse
         {
@@ -131,6 +158,11 @@ public class PaymentService
         var payment = await _paymentRepository.GetLatestForOrderAsync(orderId);
         if (payment == null) return null;
 
+        return (await GetMatchingLinkAsync(payment)).Status.ToString();
+    }
+
+    private async Task<PaymentLink> GetMatchingLinkAsync(Payment payment)
+    {
         var result = await _payOsService.GetPaymentLinkAsync(payment.PaymentCode);
         if (result.OrderCode != payment.PaymentCode ||
             result.Amount != payment.Amount ||
@@ -141,6 +173,59 @@ public class PaymentService
                 "PAYMENT_DATA_MISMATCH", "Thông tin thanh toán không khớp.");
         }
 
-        return result.Status.ToString();
+        return result;
+    }
+
+    public async Task HandleWebhookAsync(string rawBody)
+    {
+        var data = await _payOsService.VerifyWebhookAsync(rawBody);
+        var payment = await _paymentRepository.GetByPaymentCodeAsync(data.OrderCode);
+        if (payment == null) throw new OrderRuleException("PAYMENT_NOT_FOUND", $"Khong tim thay lan thanh toan {data.OrderCode}");
+
+        if (data.Amount != payment.Amount || data.Currency != payment.Currency || (payment.PaymentLinkId != null && payment.PaymentLinkId != data.PaymentLinkId))
+        {
+            throw new OrderRuleException("PAYMENT_DATA_MISMATCH", "Thong tin thanh toan chua trung khop");
+
+        }
+        if (data.Code != "00") return;
+
+        if (payment.Status == PaymentStatus.Paid &&
+    (payment.Order.Status is OrderStatus.Paid or OrderStatus.Shipped or OrderStatus.Completed))
+        {
+            return;
+        }
+
+        if (payment.Status != PaymentStatus.Pending || payment.Order.Status is not OrderStatus.Pending)
+        {
+            throw new OrderRuleException("PAYMENT_RECONCILIATION_REQUIRED", "Don hang dang khong trong trang thai hop le");
+
+        }
+
+        var paidAt = DateTimeOffset.UtcNow;
+        payment.PaidAt = paidAt;
+        payment.Order.PaidAt = paidAt;
+        payment.Status = PaymentStatus.Paid;
+        payment.Order.Status = OrderStatus.Paid;
+        try
+        {
+            await _paymentRepository.SaveChangeAsync();
+            return;
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            var latestPayment = await _paymentRepository.GetByPaymentCodeNoTrackingAsync(data.OrderCode);
+            if (latestPayment != null &&
+                latestPayment.Amount == data.Amount &&
+                latestPayment.Currency == data.Currency &&
+                (latestPayment.PaymentLinkId == null || latestPayment.PaymentLinkId == data.PaymentLinkId) &&
+                latestPayment.Status == PaymentStatus.Paid &&
+                latestPayment.Order.Status is OrderStatus.Paid or OrderStatus.Shipped or OrderStatus.Completed)
+            {
+                return;
+            }
+
+            throw new OrderRuleException("PAYMENT_RECONCILIATION_REQUIRED",
+                "Cần đối soát thanh toán sau khi dữ liệu thay đổi đồng thời.");
+        }
     }
 }

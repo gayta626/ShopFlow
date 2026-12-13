@@ -148,4 +148,13 @@ public class OrderRepository : IOrderRepository
         return query;
 
     }
+
+    public async Task<bool> LockAndCheckUnresolvedPaymentAsync(int orderId)
+    {
+        // FOR KEY SHARE chặn FOR UPDATE của luồng tạo link cho tới khi hủy xong.
+        await _db.Database.ExecuteSqlInterpolatedAsync(
+            $"""SELECT 1 FROM "Orders" WHERE "Id" = {orderId} FOR KEY SHARE""");
+        return await _db.Payments.AnyAsync(p => p.OrderId == orderId &&
+            (p.Status == PaymentStatus.Creating || p.Status == PaymentStatus.Pending || p.Status == PaymentStatus.Paid));
+    }
 }

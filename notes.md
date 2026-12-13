@@ -1,5 +1,13 @@
 # ShopFlow — Tiến độ và bàn giao
 
+## 13/12/2026 — chặn hủy đơn khi thanh toán
+
+- Bản hiện tại chặn Admin ghi Paid thủ công cho mọi đơn. Customer và Admin bị chặn hủy khi có Payment Creating/Pending/Paid. Luồng hủy khóa Order FOR KEY SHARE rồi kiểm tra Payment, tạo link khóa FOR UPDATE theo chủ đơn (đã sửa SELECT lấy cả xmin), commit Creating trước gọi payOS. Khôi phục Creating cũng nhả khóa trước tra cứu.
+- Build mới 0 warning/0 error. 27/27 test PostgreSQL đạt trong PaymentCancellationTests, PaymentRecoveryTests, PaymentWebhookTests, CancelOrderIntegrationTests và PurchaseConcurrencyTests. Bốn ca đồng thời xác nhận PostgreSQL chờ khóa cho cả Customer/Admin theo hai thứ tự. Hủy trước hoàn kho một lần và không gọi cổng. Creating trước chặn hủy, kho giữ nguyên, cổng giả lập trả 503 một lần. Có test webhook HTTP và khôi phục link bằng khóa giả. Chưa thử payOS thật hoặc chạy toàn bộ suite.
+- Kết phiên 13/12: build lại .NET 0 cảnh báo/0 lỗi và React đạt (Vite cảnh báo đường dẫn chứa #). Chạy thêm PurchaseRulesTests và PurchaseHttpTests đạt 59/59. Nhóm 27 test ở trên chạy trước đó trong phiên. Chưa kiểm tra UI qua trình duyệt. Người dùng yêu cầu commit và push main.
+- Đã cập nhật day-30-review, giữ 30 buổi và 120 ID. Laptop không có container PersonalProgress trong Docker hiện tại, cổng 8091 không kết nối được. Chưa đồng bộ web. Phần tự tổng kết concurrency và snapshot giá vẫn chưa hoàn thành.
+- Phiên sau bắt đầu đối soát link hết hạn/hủy ở payOS, xác minh chưa nhận tiền trước khi cho hủy đơn hoặc tạo lại link. Còn URL/expiry, POST tạo thanh toán, HTTPS webhook và UI QR. Admin đã bị chặn xác nhận Paid nên luồng thanh toán demo cũ không còn dùng được từ đầu đến cuối.
+
 ## 08/12/2026 — đã push checkpoint payOS để chuyển laptop
 
 - Đã tạo commit 4a86a7e (23 file) chứa tiến độ payOS, migration/test và bàn giao laptop. Build mới đạt0warning/0error; kiểm tra staged không có .env/license/artifacts hoặc literal secrets từ .env. Không chạy lại suite.

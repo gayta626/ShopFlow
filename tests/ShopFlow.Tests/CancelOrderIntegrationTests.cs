@@ -194,6 +194,7 @@ public class CancelOrderIntegrationTests
         public Task<Cart?> GetCartForCheckoutAsync(int userId) => inner.GetCartForCheckoutAsync(userId);
         public Task<Order?> GetByIdForUserAsync(int id, int userId) => inner.GetByIdForUserAsync(id, userId);
         public Task<Order?> GetByIdForAdminAsync(int id) => inner.GetByIdForAdminAsync(id);
+        public Task<bool> LockAndCheckUnresolvedPaymentAsync(int orderId) => inner.LockAndCheckUnresolvedPaymentAsync(orderId);
         public Task<Order?> GetOrderForAdminUpdateAsync(int orderId) => inner.GetOrderForAdminUpdateAsync(orderId);
         public Task<int> CountForUserAsync(int userId, OrderStatus? status) => inner.CountForUserAsync(userId, status);
         public Task<List<Order>> GetPageForUserAsync(int userId, int page, int size, OrderStatus? status)

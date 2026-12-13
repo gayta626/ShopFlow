@@ -33,5 +33,6 @@ public interface IOrderRepository
 
     public Task<List<Order>> GetPageForAdminAsync(int page, int size, OrderStatus? status);
 
+    public Task<bool> LockAndCheckUnresolvedPaymentAsync(int orderId);
 
 }

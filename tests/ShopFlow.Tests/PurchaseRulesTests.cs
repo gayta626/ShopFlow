@@ -95,7 +95,6 @@ public class PurchaseRulesTests
     }
 
     [Theory]
-    [InlineData(OrderStatus.Pending, OrderStatus.Paid)]
     [InlineData(OrderStatus.Pending, OrderStatus.Cancelled)]
     [InlineData(OrderStatus.Paid, OrderStatus.Shipped)]
     [InlineData(OrderStatus.Paid, OrderStatus.Cancelled)]
@@ -125,6 +124,7 @@ public class PurchaseRulesTests
     }
 
     [Theory]
+    [InlineData(OrderStatus.Pending, OrderStatus.Paid)]
     [InlineData(OrderStatus.Pending, OrderStatus.Shipped)]
     [InlineData(OrderStatus.Pending, OrderStatus.Completed)]
     [InlineData(OrderStatus.Paid, OrderStatus.Pending)]

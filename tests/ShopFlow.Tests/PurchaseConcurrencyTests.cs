@@ -10,40 +10,26 @@ namespace ShopFlow.Tests;
 public class PurchaseConcurrencyTests
 {
     [Fact]
-    public async Task CancelVersusPaid_OnlyOneCommits_StockMatchesWinner()
+    public async Task CancelVersusManualPaid_CancellationRestoresStock()
     {
         await using var data = new PurchaseTestData();
         await data.SeedAsync();
         var orderId = await data.CheckoutAsync();
-        var gate = new PurchaseSaveGate(2);
-        await using var cancelDb = data.Open(gate);
-        await using var paidDb = data.Open(gate);
+        await using var cancelDb = data.Open();
+        await using var paidDb = data.Open();
         var errors = await Task.WhenAll(
             Record.ExceptionAsync(() => PurchaseTestData.Orders(cancelDb).CancelForUserAsync(orderId, data.Users[0].Id)),
             Record.ExceptionAsync(() => PurchaseTestData.Orders(paidDb).UpdateStatusForAdminAsync(orderId,
                 new UpdateOrderStatusRequest { Status = OrderStatus.Paid })));
-        Assert.Equal(2, gate.Arrivals);
-        Assert.Single(errors, e => e is null);
-        Assert.IsType<OrderConcurrencyException>(Assert.Single(errors, e => e is not null));
+        Assert.Null(errors[0]);
+        Assert.Equal("MANUAL_PAYMENT_NOT_ALLOWED", Assert.IsType<OrderRuleException>(errors[1]).Code);
         await using var verify = data.Open();
         var order = await verify.Orders.SingleAsync(o => o.Id == orderId);
         var product = await verify.Products.SingleAsync(p => p.Id == data.Products[0].Id);
-        if (errors[0] is null)
-        {
-            Assert.Equal(OrderStatus.Cancelled, order.Status);
-            Assert.NotNull(order.CancelledAt);
-            Assert.Null(order.PaidAt);
-            Assert.Equal(10L, product.Stock);
-        }
-        else
-        {
-            Assert.Equal(OrderStatus.Paid, order.Status);
-            Assert.NotNull(order.PaidAt);
-            Assert.Null(order.CancelledAt);
-            Assert.Equal(8L, product.Stock);
-            await Assert.ThrowsAsync<OrderRuleException>(() => PurchaseTestData.Orders(verify)
-                .CancelForUserAsync(orderId, data.Users[0].Id));
-        }
+        Assert.Equal(OrderStatus.Cancelled, order.Status);
+        Assert.NotNull(order.CancelledAt);
+        Assert.Null(order.PaidAt);
+        Assert.Equal(10L, product.Stock);
     }
 
     [Fact]
